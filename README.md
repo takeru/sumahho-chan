@@ -40,6 +40,7 @@ python3 check_assembly.py     # 組立チェックだけ
 PATH にあればそれを使い、別の場所なら環境変数 `SOLIDCRAFT` で指定する。
 
 - `cad/fit-gauge-servo.json` — サーボポケットのクリアランス確認ゲージ（生成物）
+- `cad/fit-gauge-pivot.json` — 左ピボット（ピン外径・背面ボックスの穴・608 の座）の嵌合ゲージ。使い方は MECHANISM.md §4（生成物）
 - `cad/parts/*.json` — 印刷部品 8 点：土台シェル / 底板 / パンデッキ / 頬板 (右・左) / 背面ボックス / 裏蓋 / 中空ピン（生成物）
 - `check_assembly.py` — 部品と購入品のダミーを組立位置に並べ、干渉・隙間・ネジやサーボの通り道・浮いた塊を確認する（MECHANISM.md §8）
 
