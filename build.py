@@ -86,6 +86,16 @@ def cyl(body=None, base=None, d=None, h=None, axis=None, op=None):
     return {"command": "solid.cylinder", "params": p}
 
 
+def soften(body, points, size, chamfer=False, chain=True):
+    """辺を丸める (印刷でベッドに着く辺は chamfer=True で面取りにする)。点は対象の辺の上の点。
+    chain=False はその辺だけを丸め、なめらかにつながる先の辺には広げない"""
+    key = "distance" if chamfer else "radius"
+    p = {"body": body, "edges": [[r2(v) for v in pt] for pt in points], key: size}
+    if not chain:
+        p["tangent_chain"] = False
+    return {"command": "solid.chamfer" if chamfer else "solid.fillet", "params": p}
+
+
 def script(body, cmds):
     """join も cut も対象ボディを明示する (複数部品を1つのスクリプトに並べても他部品を削らないように)"""
     for c in cmds:
@@ -139,6 +149,14 @@ def build_base_shell():
     sx0, sx1 = D["slot_x"] - D["shell_slot_w"] / 2, D["slot_x"] + D["shell_slot_w"] / 2
     y_in = through_depth(r_in, max(abs(sx0), abs(sx1)))
     cmds.append(box(corner=[sx0, -r_out - 1, D["slot_z"]], size=[D["shell_slot_w"], r_out + 1 - y_in, D["slot_h"]], op="cut"))
+    # 仕上げ: 柱のつなぎと壁の境目、柱・壁と天井の内角を丸める。天面 (逆さ印刷でベッド側) の外周と穴は面取り
+    xw = math.sqrt(r_in ** 2 - (bw / 2) ** 2)
+    seams = [[ux * xw + uy * s * bw / 2, uy * xw + ux * s * bw / 2, D["plate_t"] + col_h / 2]
+             for ux, uy in SHELL_BOSSES for s in (1, -1)]
+    cmds += [soften("BaseShell", seams, 3),
+             soften("BaseShell", [[br - D["boss_d"] / 2, 0, D["plate_t"] + col_h]], 2),      # 天井の内角 (柱から壁まで一続き)
+             soften("BaseShell", [[r_out, 0, D["shell_top"]], [D["shell_top_hole_d"] / 2, 0, D["shell_top"]]], 1, chamfer=True),
+             soften("BaseShell", [[r_out, 0, D["plate_t"]]], 1)]
     return script("BaseShell", cmds)
 
 
@@ -169,6 +187,9 @@ def build_bottom_plate():
     for span in D["saddle_walls"]:                                # サーボ線の出口 (どちらの端から出ても通るよう両壁)
         cmds.append(box(corner=[SERVO_CX + span[0] - 0.5, -D["saddle_notch_w"] / 2, wall_z],
                         size=[span[1] - span[0] + 1, D["saddle_notch_w"], D["saddle_notch_h"]], op="cut"))
+    r = D["plate_d"] / 2
+    cmds += [soften("BottomPlate", [[r, 0, D["plate_t"]]], 1),
+             soften("BottomPlate", [[r, 0, 0]], 0.6, chamfer=True)]                     # ベッド側は面取り (象の足も逃がす)
     return script("BottomPlate", cmds)
 
 
@@ -190,6 +211,9 @@ def build_pan_deck():
     cmds.append(cyl(base=[-CHEEK_CX, AXIS_FB + ch_y, -2], d=D["cable_hole_d"], h=D["deck_t"] + 4, op="cut"))
     cmds.append(box(corner=[-CHEEK_CX - 1, AXIS_FB + ch_y - D["groove_w"] / 2, 0],
                     size=[D["groove_len"], D["groove_w"], D["groove_depth"]], op="cut"))
+    r = D["base_d"] / 2
+    cmds += [soften("PanDeck", [[r, 0, D["deck_t"]]], 1, chamfer=True),               # 上面を下に印刷するので上の縁は面取り
+             soften("PanDeck", [[r, 0, 0]], 1)]
     return script("PanDeck", cmds)
 
 
@@ -219,6 +243,18 @@ def build_cheek(left):
         cmds.append(cyl(base=[-1, 0, 0], d=D["horn_cb_d"], h=D["horn_cb_depth"] + 1, axis="X", op="cut"))
         for (py, pz) in [(D["horn_pilot_r"], 0), (-D["horn_pilot_r"], 0), (0, D["horn_pilot_r"]), (0, -D["horn_pilot_r"])]:
             cmds.append(cyl(base=[D["horn_cb_depth"] - 0.5, py, pz], d=D["horn_pilot_d"], h=4, axis="X", op="cut"))
+    # 仕上げ (左は X 反転後の座標で点を取る)。上端の後ろ側は軸と同心の R (= 軸から上端までの距離) にする
+    sx = -1 if left else 1
+    zf, top = -CHEEK_DROP + 2, D["boss_r"]
+    cmds += [
+        soften(body, [[sx * t / 2, y0, top]], min(D["boss_r"], -y0)),
+        soften(body, [[sx * t / 2, y1, top]], D["cheek_top_front_r"]),
+        # 縦の角。上端の R に広げると 608 の座の外面側の縁 (軸から 15) が薄くなるので、縦の辺だけにする
+        soften(body, [[0, y0, -CHEEK_DROP / 2], [sx * t, y0, -CHEEK_DROP / 2], [0, y1, -CHEEK_DROP / 2], [sx * t, y1, -CHEEK_DROP / 2]], 1.5,
+               chain=False),
+        soften(body, [[0, y1 + D["toe_len"], zf], [sx * t, y1 + D["toe_len"], zf], [sx * (t + D["tab_w"]), D["tab_y_back"], zf], [sx * (t + D["tab_w"]), y1, zf],
+                      [-sx * D["foot_ext"], y0, zf], [-sx * D["foot_ext"], y1, zf]], 2),
+    ]
     return script(body, cmds)
 
 
@@ -272,6 +308,8 @@ def build_back_box():
     ]
     for (sx, sz) in lid_screws():
         cmds.append(cyl(base=[sx, back - 1, sz], d=D["lid_pilot_d"], h=D["lid_pilot_depth"] + 1, axis="Y", op="cut"))  # M3×8 が底付きしない深さ
+    # 仕上げ: 上下の角 (背面を下に印刷すると立つ辺) を丸める
+    cmds.append(soften("BackBox", [[s * w2, 0, z * D["box_l"] / 2] for s in (1, -1) for z in (1, -1)], D["box_corner_r"]))
     return script("BackBox", cmds)
 
 
@@ -324,8 +362,9 @@ def design_overrides(**values):
 def rename_body(cmds, old, new):
     for c in cmds:
         p = c["params"]
-        if p.get("body_name") == old:
-            p["body_name"] = new
+        for key in ("body_name", "body"):
+            if p.get(key) == old:
+                p[key] = new
         if "targets" in p:
             p["targets"] = [new if t == old else t for t in p["targets"]]
     return cmds

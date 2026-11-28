@@ -119,7 +119,7 @@ GitHub ledalert/cadmodel-sg90 の OpenSCAD 版、cad/servo/ に保存）から�
 | 土台内の隙間 | スタック⇔フランジ 1.0mm / スタック角⇔内壁 1.1mm / スタック上面⇔天面 3.8mm |
 | サーボポケットのクリアランス | +0.4mm（仮。フィットゲージの実測で確定する） |
 
-印刷部品の体積（SolidCraft 実測）: base-shell 44.5cm³、bottom-plate 39.3cm³、pan-deck 59.1cm³、cheek-left 19.5cm³、cheek-right 22.7cm³、back-box 130.9cm³、back-lid 3.9cm³、pivot-pin 0.8cm³
+印刷部品の体積（SolidCraft 実測）: base-shell 45.3cm³、bottom-plate 39.2cm³、pan-deck 58.9cm³、cheek-left 18.7cm³、cheek-right 22.0cm³、back-box 130.8cm³、back-lid 3.9cm³、pivot-pin 0.8cm³
 
 <!-- GENERATED:END -->
 

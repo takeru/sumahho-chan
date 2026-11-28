@@ -149,6 +149,103 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -392,6 +489,103 @@
      "Seat2"
     ],
     "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
    }
   },
   {
@@ -641,6 +835,103 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -887,6 +1178,103 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -1130,6 +1518,103 @@
      "Seat5"
     ],
     "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
    }
   },
   {
@@ -1531,6 +2016,35 @@
     "targets": [
      "PivotHole1"
     ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole1",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
    }
   },
   {
@@ -1954,6 +2468,35 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole2",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -2371,6 +2914,35 @@
     "targets": [
      "PivotHole3"
     ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole3",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
    }
   },
   {
@@ -2794,6 +3366,35 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole4",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -3211,6 +3812,35 @@
     "targets": [
      "PivotHole5"
     ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole5",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
    }
   },
   {
@@ -3634,6 +4264,35 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole6",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -4051,6 +4710,35 @@
     "targets": [
      "PivotHole7"
     ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole7",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
    }
   },
   {

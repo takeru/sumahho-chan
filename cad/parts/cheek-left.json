@@ -147,6 +147,103 @@
     ],
     "width": 9.0
    }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "CheekL",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "CheekL",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "CheekL",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "CheekL",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
   }
  ]
 }

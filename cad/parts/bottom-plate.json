@@ -246,6 +246,34 @@
     ],
     "width": 6.0
    }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "BottomPlate",
+    "edges": [
+     [
+      53.0,
+      0.0,
+      4.0
+     ]
+    ],
+    "radius": 1
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "BottomPlate",
+    "distance": 0.6,
+    "edges": [
+     [
+      53.0,
+      0.0,
+      0.0
+     ]
+    ]
+   }
   }
  ]
 }
