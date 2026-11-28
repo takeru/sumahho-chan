@@ -24,6 +24,7 @@
   "boss_slot_clr": 0.4,
   "boss_web_w": 9,
   "box_back": 9,
+  "box_corner_r": 3,
   "box_l": 120,
   "box_t": 15.5,
   "box_w": 66,
@@ -41,6 +42,7 @@
   "cheek_hole_d": 3.4,
   "cheek_pilot_d": 2.6,
   "cheek_t": 8,
+  "cheek_top_front_r": 12,
   "cheek_x_in": 35,
   "cheek_y_back": -15,
   "cheek_y_front": 20,
@@ -87,6 +89,8 @@
   "pin_len": 18,
   "pivot_hole_d": 8.0,
   "pivot_len": 8,
+  "plate_cb_d": 6.5,
+  "plate_cb_depth": 2.5,
   "plate_d": 106,
   "plate_hole_d": 3.4,
   "plate_t": 4,
@@ -95,6 +99,16 @@
   "rail_half_l": 25,
   "rail_t": 2.1,
   "recess_clr": 0.8,
+  "ring_clr": 0.3,
+  "ring_h": 3,
+  "ring_t": 1.5,
+  "ring_tab_span": 16,
+  "ring_tabs": [
+   45,
+   135,
+   250,
+   290
+  ],
   "saddle_base_h": 2,
   "saddle_base_l": 39,
   "saddle_base_w": 13,
@@ -156,6 +170,41 @@
   "l": 104,
   "t": 6,
   "w": 34
+ },
+ "gauge_pivot": {
+  "_name": "フィットゲージ (左ピボット: ピン外径 / 背面ボックスのピボット穴 / 左頬板の 608 座)。試験片は実部品から切り出し、実部品と同じ印刷向きで並べる",
+  "bearing_hole_d": [
+   22.0,
+   22.1,
+   22.2,
+   22.3,
+   22.4
+  ],
+  "engrave": 0.6,
+  "gap": 6,
+  "pin_d": [
+   7.7,
+   7.8,
+   7.9,
+   8.0,
+   8.1
+  ],
+  "pivot_half_z": 12,
+  "pivot_hole_d": [
+   7.6,
+   7.7,
+   7.8,
+   7.9,
+   8.0,
+   8.1,
+   8.2
+  ],
+  "pivot_inner": 6,
+  "row_gap": 8,
+  "seat_below": 22,
+  "tag_t": 2,
+  "tag_w": 10,
+  "text_h": 3.5
  },
  "motion_base": {
   "_name": "ATOMIC Motion Base v1.2",

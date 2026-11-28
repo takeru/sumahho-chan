@@ -205,6 +205,34 @@
     ],
     "width": 5.0
    }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "PanDeck",
+    "distance": 1,
+    "edges": [
+     [
+      52.0,
+      0.0,
+      7.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PanDeck",
+    "edges": [
+     [
+      52.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "radius": 1
+   }
   }
  ]
 }

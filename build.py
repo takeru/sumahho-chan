@@ -11,6 +11,7 @@ params.json を正本として、次を全部生成する:
         python3 build.py --no-check  (生成だけ)
 SolidCraft CLI の場所は環境変数 SOLIDCRAFT で上書きできる。
 """
+import contextlib
 import json
 import math
 import os
@@ -85,6 +86,16 @@ def cyl(body=None, base=None, d=None, h=None, axis=None, op=None):
     return {"command": "solid.cylinder", "params": p}
 
 
+def soften(body, points, size, chamfer=False, chain=True):
+    """辺を丸める (印刷でベッドに着く辺は chamfer=True で面取りにする)。点は対象の辺の上の点。
+    chain=False はその辺だけを丸め、なめらかにつながる先の辺には広げない"""
+    key = "distance" if chamfer else "radius"
+    p = {"body": body, "edges": [[r2(v) for v in pt] for pt in points], key: size}
+    if not chain:
+        p["tangent_chain"] = False
+    return {"command": "solid.chamfer" if chamfer else "solid.fillet", "params": p}
+
+
 def script(body, cmds):
     """join も cut も対象ボディを明示する (複数部品を1つのスクリプトに並べても他部品を削らないように)"""
     for c in cmds:
@@ -138,6 +149,14 @@ def build_base_shell():
     sx0, sx1 = D["slot_x"] - D["shell_slot_w"] / 2, D["slot_x"] + D["shell_slot_w"] / 2
     y_in = through_depth(r_in, max(abs(sx0), abs(sx1)))
     cmds.append(box(corner=[sx0, -r_out - 1, D["slot_z"]], size=[D["shell_slot_w"], r_out + 1 - y_in, D["slot_h"]], op="cut"))
+    # 仕上げ: 柱のつなぎと壁の境目、柱・壁と天井の内角を丸める。天面 (逆さ印刷でベッド側) の外周と穴は面取り
+    xw = math.sqrt(r_in ** 2 - (bw / 2) ** 2)
+    seams = [[ux * xw + uy * s * bw / 2, uy * xw + ux * s * bw / 2, D["plate_t"] + col_h / 2]
+             for ux, uy in SHELL_BOSSES for s in (1, -1)]
+    cmds += [soften("BaseShell", seams, 3),
+             soften("BaseShell", [[br - D["boss_d"] / 2, 0, D["plate_t"] + col_h]], 2),      # 天井の内角 (柱から壁まで一続き)
+             soften("BaseShell", [[r_out, 0, D["shell_top"]], [D["shell_top_hole_d"] / 2, 0, D["shell_top"]]], 1, chamfer=True),
+             soften("BaseShell", [[r_out, 0, D["plate_t"]]], 1)]
     return script("BaseShell", cmds)
 
 
@@ -147,6 +166,7 @@ def build_bottom_plate():
     cmds = [cyl("BottomPlate", [0, 0, 0], D["plate_d"], D["plate_t"])]
     for ux, uy in SHELL_BOSSES:
         cmds.append(cyl(base=[ux * br, uy * br, -2], d=D["plate_hole_d"], h=8, op="cut"))
+        cmds.append(cyl(base=[ux * br, uy * br, -1], d=D["plate_cb_d"], h=D["plate_cb_depth"] + 1, op="cut"))   # ネジ頭の座ぐり
     # スタックの位置決め: 後ろレール + 両端リップ (前はサドル壁が受ける)。スタックは底板に直置き
     cmds.append(box(corner=[-D["rail_half_l"], mb_y0 - D["stack_clr"] - D["rail_t"], D["plate_t"]],
                     size=[2 * D["rail_half_l"], D["rail_t"], D["lip_h"]], op="join"))
@@ -168,6 +188,25 @@ def build_bottom_plate():
     for span in D["saddle_walls"]:                                # サーボ線の出口 (どちらの端から出ても通るよう両壁)
         cmds.append(box(corner=[SERVO_CX + span[0] - 0.5, -D["saddle_notch_w"] / 2, wall_z],
                         size=[span[1] - span[0] + 1, D["saddle_notch_w"], D["saddle_notch_h"]], op="cut"))
+    # シェルの位置決めタブ: シェル内壁に沿う円弧。柱 (0/90/180/270°) とスタックの角を避けた角度に置く
+    r_out = D["base_d"] / 2 - D["shell_wall"] - D["ring_clr"]
+    r_in = r_out - D["ring_t"]
+    cmds.append({"command": "sketch.create", "params": {"plane": "XY", "offset": D["plate_t"]}})
+    for a in D["ring_tabs"]:
+        def pt(r, deg):
+            return [r2(r * math.cos(math.radians(deg))), r2(r * math.sin(math.radians(deg)))]
+        a0, a1 = a - D["ring_tab_span"] / 2, a + D["ring_tab_span"] / 2
+        cmds += [{"command": "sketch.arc.three_point", "params": {"start": pt(r_out, a0), "through": pt(r_out, a), "end": pt(r_out, a1)}},
+                 {"command": "sketch.arc.three_point", "params": {"start": pt(r_in, a0), "through": pt(r_in, a), "end": pt(r_in, a1)}},
+                 {"command": "sketch.line", "params": {"points": [pt(r_in, a0), pt(r_out, a0)]}},
+                 {"command": "sketch.line", "params": {"points": [pt(r_in, a1), pt(r_out, a1)]}}]
+    cmds.append({"command": "sketch.finish", "params": {}})
+    cmds.append({"command": "solid.extrude", "params": {"distance": D["ring_h"], "operation": "join"}})
+    cmds.append(soften("BottomPlate", [[r_out * math.cos(math.radians(a)), r_out * math.sin(math.radians(a)), D["plate_t"] + D["ring_h"]]
+                                       for a in D["ring_tabs"]], 0.5, chamfer=True))       # シェルを被せるときの入口
+    r = D["plate_d"] / 2
+    cmds += [soften("BottomPlate", [[r, 0, D["plate_t"]]], 1),
+             soften("BottomPlate", [[r, 0, 0]], 0.6, chamfer=True)]                     # ベッド側は面取り (象の足も逃がす)
     return script("BottomPlate", cmds)
 
 
@@ -189,6 +228,9 @@ def build_pan_deck():
     cmds.append(cyl(base=[-CHEEK_CX, AXIS_FB + ch_y, -2], d=D["cable_hole_d"], h=D["deck_t"] + 4, op="cut"))
     cmds.append(box(corner=[-CHEEK_CX - 1, AXIS_FB + ch_y - D["groove_w"] / 2, 0],
                     size=[D["groove_len"], D["groove_w"], D["groove_depth"]], op="cut"))
+    r = D["base_d"] / 2
+    cmds += [soften("PanDeck", [[r, 0, D["deck_t"]]], 1, chamfer=True),               # 上面を下に印刷するので上の縁は面取り
+             soften("PanDeck", [[r, 0, 0]], 1)]
     return script("PanDeck", cmds)
 
 
@@ -218,6 +260,18 @@ def build_cheek(left):
         cmds.append(cyl(base=[-1, 0, 0], d=D["horn_cb_d"], h=D["horn_cb_depth"] + 1, axis="X", op="cut"))
         for (py, pz) in [(D["horn_pilot_r"], 0), (-D["horn_pilot_r"], 0), (0, D["horn_pilot_r"]), (0, -D["horn_pilot_r"])]:
             cmds.append(cyl(base=[D["horn_cb_depth"] - 0.5, py, pz], d=D["horn_pilot_d"], h=4, axis="X", op="cut"))
+    # 仕上げ (左は X 反転後の座標で点を取る)。上端の後ろ側は軸と同心の R (= 軸から上端までの距離) にする
+    sx = -1 if left else 1
+    zf, top = -CHEEK_DROP + 2, D["boss_r"]
+    cmds += [
+        soften(body, [[sx * t / 2, y0, top]], min(D["boss_r"], -y0)),
+        soften(body, [[sx * t / 2, y1, top]], D["cheek_top_front_r"]),
+        # 縦の角。上端の R に広げると 608 の座の外面側の縁 (軸から 15) が薄くなるので、縦の辺だけにする
+        soften(body, [[0, y0, -CHEEK_DROP / 2], [sx * t, y0, -CHEEK_DROP / 2], [0, y1, -CHEEK_DROP / 2], [sx * t, y1, -CHEEK_DROP / 2]], 1.5,
+               chain=False),
+        soften(body, [[0, y1 + D["toe_len"], zf], [sx * t, y1 + D["toe_len"], zf], [sx * (t + D["tab_w"]), D["tab_y_back"], zf], [sx * (t + D["tab_w"]), y1, zf],
+                      [-sx * D["foot_ext"], y0, zf], [-sx * D["foot_ext"], y1, zf]], 2),
+    ]
     return script(body, cmds)
 
 
@@ -271,6 +325,8 @@ def build_back_box():
     ]
     for (sx, sz) in lid_screws():
         cmds.append(cyl(base=[sx, back - 1, sz], d=D["lid_pilot_d"], h=D["lid_pilot_depth"] + 1, axis="Y", op="cut"))  # M3×8 が底付きしない深さ
+    # 仕上げ: 上下の角 (背面を下に印刷すると立つ辺) を丸める
+    cmds.append(soften("BackBox", [[s * w2, 0, z * D["box_l"] / 2] for s in (1, -1) for z in (1, -1)], D["box_corner_r"]))
     return script("BackBox", cmds)
 
 
@@ -306,6 +362,108 @@ def build_gauge():
         cmds.append(box(corner=[cx - sl / 2, (G["w"] - sw) / 2, -2], size=[sl, sw, 10], op="cut"))
     return script("FitGauge", cmds)
 
+
+# ---- 左ピボットの嵌合ゲージ (実部品から局所を切り出し、実部品と同じ印刷向きで並べる) ----
+
+@contextlib.contextmanager
+def design_overrides(**values):
+    """部品ビルダを一部の寸法だけ変えて呼ぶ。抜けたら元に戻す"""
+    old = {k: D[k] for k in values}
+    D.update(values)
+    try:
+        yield
+    finally:
+        D.update(old)
+
+
+def rename_body(cmds, old, new):
+    for c in cmds:
+        p = c["params"]
+        for key in ("body_name", "body"):
+            if p.get(key) == old:
+                p[key] = new
+        if "targets" in p:
+            p["targets"] = [new if t == old else t for t in p["targets"]]
+    return cmds
+
+
+def keep_region(body, corner, size):
+    return {"command": "solid.box", "params": {"corner": [r2(v) for v in corner], "length": r2(size[0]), "width": r2(size[1]),
+                                               "height": r2(size[2]), "operation": "intersect", "targets": [body]}}
+
+
+def move_body(body, translate=None, angle=None):
+    p = {"bodies": [body]}
+    if angle is not None:
+        p.update(axis=[1, 0, 0], origin=[0, 0, 0], angle=angle)
+    else:
+        p["translate"] = [r2(v) for v in translate]
+    return {"command": "solid.move", "params": p}
+
+
+def tag_with_label(body, corner, size, text, angle=0):
+    """試験片の横に付ける札。上面に値を彫る (座や穴のまわりは肉が薄いので刻印しない)"""
+    g = P["gauge_pivot"]
+    top = corner[2] + size[2]
+    at = [corner[0] + size[0] / 2, corner[1] + size[1] / 2]
+    plate = box(corner=corner, size=size, op="join")
+    plate["params"]["targets"] = [body]
+    return [
+        plate,
+        {"command": "sketch.create", "params": {"plane": {"origin": [0, 0, r2(top)], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}}},
+        {"command": "sketch.text", "params": {"text": text, "at": [r2(v) for v in at], "height": g["text_h"], "angle": angle,
+                                              "align": "center", "vertical_align": "middle"}},
+        {"command": "sketch.finish", "params": {}},
+        {"command": "solid.extrude", "params": {"distance": g["engrave"], "direction": "negative", "operation": "cut", "targets": [body]}},
+    ]
+
+
+def build_pivot_gauge():
+    """3 列に並べる (Z = 積層方向):
+    1 列目 608 の座: 左頬板の上部 (座・リップ・外面の配線溝・上端と後端の肉) を切り出し、頬板と同じく立てて置く
+    2 列目 ピボット穴: 背面ボックスの左端 (穴・奥のトンネル入口・アーム) を切り出し、背面を下にして置く
+    3 列目 ピン: 実ピンと同じ形で外径だけ変え、頭を下に立てる"""
+    g = P["gauge_pivot"]
+    t, y0, y1 = D["cheek_t"], D["cheek_y_back"], D["cheek_y_front"]
+    cmds, x = [], 0.0
+    for i, d in enumerate(g["bearing_hole_d"]):                  # 左頬板のローカル座標: 内面 X=0、外面 X=-t
+        name = f"Seat{i + 1}"
+        with design_overrides(bearing_hole_d=d):
+            part = rename_body(build_cheek(True)["commands"], "CheekL", name)
+        part.append(keep_region(name, [-t - 1, y0 - 1, -g["seat_below"]], [t + 2, y1 - y0 + 2, g["seat_below"] + D["boss_r"] + 1]))
+        part.append(move_body(name, translate=[x + t, -y0, g["seat_below"]]))
+        part += tag_with_label(name, [x + t, 0, 0], [g["tag_w"], y1 - y0, g["tag_t"]], f"{d:.1f}", angle=90)
+        cmds += part
+        x += t + g["tag_w"] + g["gap"]
+    hz, x = g["pivot_half_z"], 0.0
+    x_lo, x_hi = -ARM_OUT, BOX_PIVOT_X1 + g["pivot_inner"]
+    row2 = (y1 - y0) + g["row_gap"] + hz
+    for i, d in enumerate(g["pivot_hole_d"]):                    # チルトローカル座標の背面ボックスから
+        name = f"PivotHole{i + 1}"
+        with design_overrides(pivot_hole_d=d):
+            part = rename_body(build_back_box()["commands"], "BackBox", name)
+        part.append(keep_region(name, [x_lo, -D["box_back"] - 1, -hz], [x_hi - x_lo, ARM_Y1 + D["box_back"] + 2, 2 * hz]))
+        part.append(move_body(name, angle=90))                   # 背面 (Y=-box_back) を下に: 新 Z = 旧 Y
+        part.append(move_body(name, translate=[x - x_lo, row2, D["box_back"]]))
+        part += tag_with_label(name, [x, row2 + hz, 0], [x_hi - x_lo, g["tag_w"], g["tag_t"]], f"{d:.1f}")
+        cmds += part
+        x += x_hi - x_lo + g["gap"]
+    head_r, x = D["pin_head_d"] / 2, 0.0
+    row3 = row2 + hz + g["tag_w"] + g["row_gap"]
+    for i, d in enumerate(g["pin_d"]):
+        name = f"GaugePin{i + 1}"
+        cx, cy = x + head_r, row3 + g["tag_w"] - 1 + head_r       # 札 (row3 .. row3+tag_w) の先に頭
+        cmds += script(name, [
+            cyl(name, [cx, cy, 0], D["pin_head_d"], D["pin_head_t"]),
+            cyl(base=[cx, cy, D["pin_head_t"]], d=d, h=D["pin_len"], op="join"),
+            cyl(base=[cx, cy, -1], d=D["pin_bore_d"], h=D["pin_head_t"] + D["pin_len"] + 2, op="cut"),
+        ])["commands"]
+        cmds += tag_with_label(name, [x, row3, 0], [D["pin_head_d"], g["tag_w"], D["pin_head_t"]], f"{d:.1f}")
+        x += D["pin_head_d"] + g["gap"]
+    return {"commands": cmds}
+
+
+GAUGE_PIVOT_BODIES = sum(len(P["gauge_pivot"][k]) for k in ("bearing_hole_d", "pivot_hole_d", "pin_d"))
 
 PART_BUILDERS = {
     "base-shell": build_base_shell,
@@ -353,15 +511,17 @@ def sc(args):
     return out.stdout
 
 
-def sc_eval(path):
+def sc_eval(path, bodies=1):
+    """ボディ数・各ボディが閉じて体積を持つことを確かめ、合計体積と全体の外形を返す"""
     d = json.loads(sc(["eval", path]))
-    assert d["body_count"] == 1, f"{path}: body_count={d['body_count']}"
-    b = d["bodies"][0]
-    assert b["closed"], f"{path}: not closed"
-    bb = b["bbox"]
-    dims = "×".join(fmt_dim(round(bb["max"][i] - bb["min"][i], 2)) for i in range(3))
-    return {"vol": round(b["volume_mm3"] / 1000.0, 1), "dims": dims,
-            "vol_mm3": round(b["volume_mm3"])}
+    assert d["body_count"] == bodies, f"{path}: body_count={d['body_count']} (期待 {bodies})"
+    for b in d["bodies"]:
+        assert b["closed"] and b["volume_mm3"] > 0, f"{path}: {b['name']} が閉じていないか体積が 0"
+    lo = [min(b["bbox"]["min"][i] for b in d["bodies"]) for i in range(3)]
+    hi = [max(b["bbox"]["max"][i] for b in d["bodies"]) for i in range(3)]
+    vol = sum(b["volume_mm3"] for b in d["bodies"])
+    dims = "×".join(fmt_dim(round(hi[i] - lo[i], 2)) for i in range(3))
+    return {"vol": round(vol / 1000.0, 1), "dims": dims, "vol_mm3": round(vol)}
 
 
 def sc_run(path):
@@ -511,6 +671,10 @@ def main():
     meta["fit-gauge"] = sc_eval(gpath)
     sc_run(gpath)
     print(f"  fit-gauge: vol {meta['fit-gauge']['vol']} cm³, dims {meta['fit-gauge']['dims']}")
+    gpath = write_part("fit-gauge-pivot", build_pivot_gauge(), "cad")
+    meta["fit-gauge-pivot"] = sc_eval(gpath, GAUGE_PIVOT_BODIES)
+    sc_run(gpath)
+    print(f"  fit-gauge-pivot: {GAUGE_PIVOT_BODIES} 個, vol {meta['fit-gauge-pivot']['vol']} cm³, dims {meta['fit-gauge-pivot']['dims']}")
     drv = derived()
     print("== 注入 ==")
     inject_html("simulator.html", meta, drv)

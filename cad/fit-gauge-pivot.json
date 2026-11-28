@@ -1,0 +1,5427 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "Seat1",
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 83.0,
+    "length": 8.0,
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "Seat1"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     20.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 8.0,
+    "operation": "join",
+    "targets": [
+     "Seat1"
+    ],
+    "width": 8.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -15.0,
+     1.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 7.0,
+    "operation": "join",
+    "targets": [
+     "Seat1"
+    ],
+    "width": 19.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -4.0,
+     24.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -11.5,
+     9.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 22.0,
+    "height": 8.2,
+    "operation": "cut",
+    "targets": [
+     "Seat1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "diameter": 17.0,
+    "height": 2.8,
+    "operation": "cut",
+    "targets": [
+     "Seat1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -2.5,
+     -69.0
+    ],
+    "height": 60.0,
+    "length": 5.0,
+    "operation": "cut",
+    "targets": [
+     "Seat1"
+    ],
+    "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat1",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -16.0,
+     -22.0
+    ],
+    "height": 38.0,
+    "length": 10.0,
+    "operation": "intersect",
+    "targets": [
+     "Seat1"
+    ],
+    "width": 37.0
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Seat1"
+    ],
+    "translate": [
+     8.0,
+     15.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     8.0,
+     0.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 10.0,
+    "operation": "join",
+    "targets": [
+     "Seat1"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 90,
+    "at": [
+     13.0,
+     17.5
+    ],
+    "height": 3.5,
+    "text": "22.0",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "Seat1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "Seat2",
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 83.0,
+    "length": 8.0,
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "Seat2"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     20.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 8.0,
+    "operation": "join",
+    "targets": [
+     "Seat2"
+    ],
+    "width": 8.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -15.0,
+     1.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 7.0,
+    "operation": "join",
+    "targets": [
+     "Seat2"
+    ],
+    "width": 19.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -4.0,
+     24.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -11.5,
+     9.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 22.1,
+    "height": 8.2,
+    "operation": "cut",
+    "targets": [
+     "Seat2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "diameter": 17.0,
+    "height": 2.8,
+    "operation": "cut",
+    "targets": [
+     "Seat2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -2.5,
+     -69.0
+    ],
+    "height": 59.95,
+    "length": 5.0,
+    "operation": "cut",
+    "targets": [
+     "Seat2"
+    ],
+    "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat2",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -16.0,
+     -22.0
+    ],
+    "height": 38.0,
+    "length": 10.0,
+    "operation": "intersect",
+    "targets": [
+     "Seat2"
+    ],
+    "width": 37.0
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Seat2"
+    ],
+    "translate": [
+     32.0,
+     15.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     0.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 10.0,
+    "operation": "join",
+    "targets": [
+     "Seat2"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 90,
+    "at": [
+     37.0,
+     17.5
+    ],
+    "height": 3.5,
+    "text": "22.1",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "Seat2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "Seat3",
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 83.0,
+    "length": 8.0,
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "Seat3"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     20.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 8.0,
+    "operation": "join",
+    "targets": [
+     "Seat3"
+    ],
+    "width": 8.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -15.0,
+     1.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 7.0,
+    "operation": "join",
+    "targets": [
+     "Seat3"
+    ],
+    "width": 19.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -4.0,
+     24.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -11.5,
+     9.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 22.2,
+    "height": 8.2,
+    "operation": "cut",
+    "targets": [
+     "Seat3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "diameter": 17.0,
+    "height": 2.8,
+    "operation": "cut",
+    "targets": [
+     "Seat3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -2.5,
+     -69.0
+    ],
+    "height": 59.9,
+    "length": 5.0,
+    "operation": "cut",
+    "targets": [
+     "Seat3"
+    ],
+    "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat3",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -16.0,
+     -22.0
+    ],
+    "height": 38.0,
+    "length": 10.0,
+    "operation": "intersect",
+    "targets": [
+     "Seat3"
+    ],
+    "width": 37.0
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Seat3"
+    ],
+    "translate": [
+     56.0,
+     15.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     56.0,
+     0.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 10.0,
+    "operation": "join",
+    "targets": [
+     "Seat3"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 90,
+    "at": [
+     61.0,
+     17.5
+    ],
+    "height": 3.5,
+    "text": "22.2",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "Seat3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "Seat4",
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 83.0,
+    "length": 8.0,
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "Seat4"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     20.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 8.0,
+    "operation": "join",
+    "targets": [
+     "Seat4"
+    ],
+    "width": 8.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -15.0,
+     1.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 7.0,
+    "operation": "join",
+    "targets": [
+     "Seat4"
+    ],
+    "width": 19.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -4.0,
+     24.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -11.5,
+     9.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 22.3,
+    "height": 8.2,
+    "operation": "cut",
+    "targets": [
+     "Seat4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "diameter": 17.0,
+    "height": 2.8,
+    "operation": "cut",
+    "targets": [
+     "Seat4"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -2.5,
+     -69.0
+    ],
+    "height": 59.85,
+    "length": 5.0,
+    "operation": "cut",
+    "targets": [
+     "Seat4"
+    ],
+    "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat4",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -16.0,
+     -22.0
+    ],
+    "height": 38.0,
+    "length": 10.0,
+    "operation": "intersect",
+    "targets": [
+     "Seat4"
+    ],
+    "width": 37.0
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Seat4"
+    ],
+    "translate": [
+     80.0,
+     15.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     80.0,
+     0.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 10.0,
+    "operation": "join",
+    "targets": [
+     "Seat4"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 90,
+    "at": [
+     85.0,
+     17.5
+    ],
+    "height": 3.5,
+    "text": "22.3",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "Seat4"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "Seat5",
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 83.0,
+    "length": 8.0,
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     -15.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "Seat5"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.0,
+     20.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 8.0,
+    "operation": "join",
+    "targets": [
+     "Seat5"
+    ],
+    "width": 8.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -15.0,
+     1.0,
+     -68.0
+    ],
+    "height": 4.0,
+    "length": 7.0,
+    "operation": "join",
+    "targets": [
+     "Seat5"
+    ],
+    "width": 19.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -4.0,
+     24.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat5"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -11.5,
+     9.0,
+     -69.0
+    ],
+    "diameter": 3.4,
+    "height": 6.0,
+    "operation": "cut",
+    "targets": [
+     "Seat5"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 22.4,
+    "height": 8.2,
+    "operation": "cut",
+    "targets": [
+     "Seat5"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "diameter": 17.0,
+    "height": 2.8,
+    "operation": "cut",
+    "targets": [
+     "Seat5"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -2.5,
+     -69.0
+    ],
+    "height": 59.8,
+    "length": 5.0,
+    "operation": "cut",
+    "targets": [
+     "Seat5"
+    ],
+    "width": 9.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      -4.0,
+      -15.0,
+      15.0
+     ]
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      -4.0,
+      20.0,
+      15.0
+     ]
+    ],
+    "radius": 12
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      0.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      -15.0,
+      -34.0
+     ],
+     [
+      0.0,
+      20.0,
+      -34.0
+     ],
+     [
+      -8.0,
+      20.0,
+      -34.0
+     ]
+    ],
+    "radius": 1.5,
+    "tangent_chain": false
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Seat5",
+    "edges": [
+     [
+      0.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -8.0,
+      28.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      1.0,
+      -66.0
+     ],
+     [
+      -15.0,
+      20.0,
+      -66.0
+     ],
+     [
+      4.0,
+      -15.0,
+      -66.0
+     ],
+     [
+      4.0,
+      20.0,
+      -66.0
+     ]
+    ],
+    "radius": 2
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -9.0,
+     -16.0,
+     -22.0
+    ],
+    "height": 38.0,
+    "length": 10.0,
+    "operation": "intersect",
+    "targets": [
+     "Seat5"
+    ],
+    "width": 37.0
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Seat5"
+    ],
+    "translate": [
+     104.0,
+     15.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     104.0,
+     0.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 10.0,
+    "operation": "join",
+    "targets": [
+     "Seat5"
+    ],
+    "width": 35.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 90,
+    "at": [
+     109.0,
+     17.5
+    ],
+    "height": 3.5,
+    "text": "22.4",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "Seat5"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole1",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 7.6,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole1",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole1"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole1"
+    ],
+    "translate": [
+     34.5,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     0.0,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole1"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     7.75,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "7.6",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole2",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 7.7,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole2",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole2"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole2"
+    ],
+    "translate": [
+     56.0,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     21.5,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole2"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     29.25,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "7.7",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole3",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 7.8,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole3",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole3"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole3"
+    ],
+    "translate": [
+     77.5,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     43.0,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole3"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     50.75,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "7.8",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole4",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 7.9,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole4",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole4"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole4"
+    ],
+    "translate": [
+     99.0,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     64.5,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole4"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     72.25,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "7.9",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole4"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole5",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 8.0,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole5",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole5"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole5"
+    ],
+    "translate": [
+     120.5,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     86.0,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole5"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     93.75,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "8.0",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole5"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole6",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 8.1,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole6",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole6"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole6"
+    ],
+    "translate": [
+     142.0,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     107.5,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole6"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     115.25,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "8.1",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole6"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "PivotHole7",
+    "corner": [
+     -33.0,
+     -9.0,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "width": 15.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.0,
+     6.5,
+     -60.0
+    ],
+    "height": 120.0,
+    "length": 66.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 1.75
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     32.0,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     29.5,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.0,
+     18.05,
+     -52.0
+    ],
+    "height": 100.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     6.5,
+     -57.0
+    ],
+    "height": 5.0,
+    "length": 69.0,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     8.25,
+     -58.0
+    ],
+    "height": 6.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 13.05
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -7.0,
+     -10.0,
+     -61.0
+    ],
+    "height": 11.0,
+    "length": 14.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 18.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -16.95
+    ],
+    "height": 22.9,
+    "length": 24.7,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     6.0,
+     -10.0,
+     -19.95
+    ],
+    "height": 28.9,
+    "length": 4.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 16.3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.6,
+     -10.0,
+     -22.0
+    ],
+    "height": 33.0,
+    "length": 2.3,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 16.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     30.6,
+     -10.0,
+     -6.0
+    ],
+    "height": 12.0,
+    "length": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     30.6,
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 3.4,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -25.0,
+     -5.0,
+     -5.0
+    ],
+    "height": 10.0,
+    "length": 31.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    "diameter": 8.2,
+    "height": 9.5,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     10.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "Y",
+    "base": [
+     15.0,
+     -10.0,
+     -21.95
+    ],
+    "diameter": 2.6,
+    "height": 9.0,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PivotHole7",
+    "edges": [
+     [
+      33.0,
+      0.0,
+      60.0
+     ],
+     [
+      33.0,
+      0.0,
+      -60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      60.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -60.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -34.5,
+     -10.0,
+     -12.0
+    ],
+    "height": 24.0,
+    "length": 15.5,
+    "operation": "intersect",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 30.55
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "angle": 90,
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "bodies": [
+     "PivotHole7"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PivotHole7"
+    ],
+    "translate": [
+     163.5,
+     55.0,
+     9.0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     129.0,
+     67.0,
+     0.0
+    ],
+    "height": 2.0,
+    "length": 15.5,
+    "operation": "join",
+    "targets": [
+     "PivotHole7"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     136.75,
+     72.0
+    ],
+    "height": 3.5,
+    "text": "8.2",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "PivotHole7"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     6.0,
+     100.0,
+     0.0
+    ],
+    "body_name": "GaugePin1",
+    "diameter": 12.0,
+    "height": 2.5
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     6.0,
+     100.0,
+     2.5
+    ],
+    "diameter": 7.7,
+    "height": 18.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     6.0,
+     100.0,
+     -1.0
+    ],
+    "diameter": 5.0,
+    "height": 22.5,
+    "operation": "cut",
+    "targets": [
+     "GaugePin1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     0.0,
+     85.0,
+     0.0
+    ],
+    "height": 2.5,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin1"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.5
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     6.0,
+     90.0
+    ],
+    "height": 3.5,
+    "text": "7.7",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "GaugePin1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     24.0,
+     100.0,
+     0.0
+    ],
+    "body_name": "GaugePin2",
+    "diameter": 12.0,
+    "height": 2.5
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     24.0,
+     100.0,
+     2.5
+    ],
+    "diameter": 7.8,
+    "height": 18.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     24.0,
+     100.0,
+     -1.0
+    ],
+    "diameter": 5.0,
+    "height": 22.5,
+    "operation": "cut",
+    "targets": [
+     "GaugePin2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     18.0,
+     85.0,
+     0.0
+    ],
+    "height": 2.5,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin2"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.5
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     24.0,
+     90.0
+    ],
+    "height": 3.5,
+    "text": "7.8",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "GaugePin2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     42.0,
+     100.0,
+     0.0
+    ],
+    "body_name": "GaugePin3",
+    "diameter": 12.0,
+    "height": 2.5
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     42.0,
+     100.0,
+     2.5
+    ],
+    "diameter": 7.9,
+    "height": 18.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     42.0,
+     100.0,
+     -1.0
+    ],
+    "diameter": 5.0,
+    "height": 22.5,
+    "operation": "cut",
+    "targets": [
+     "GaugePin3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     36.0,
+     85.0,
+     0.0
+    ],
+    "height": 2.5,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin3"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.5
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     42.0,
+     90.0
+    ],
+    "height": 3.5,
+    "text": "7.9",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "GaugePin3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     60.0,
+     100.0,
+     0.0
+    ],
+    "body_name": "GaugePin4",
+    "diameter": 12.0,
+    "height": 2.5
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     60.0,
+     100.0,
+     2.5
+    ],
+    "diameter": 8.0,
+    "height": 18.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     60.0,
+     100.0,
+     -1.0
+    ],
+    "diameter": 5.0,
+    "height": 22.5,
+    "operation": "cut",
+    "targets": [
+     "GaugePin4"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     54.0,
+     85.0,
+     0.0
+    ],
+    "height": 2.5,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin4"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.5
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     60.0,
+     90.0
+    ],
+    "height": 3.5,
+    "text": "8.0",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "GaugePin4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     78.0,
+     100.0,
+     0.0
+    ],
+    "body_name": "GaugePin5",
+    "diameter": 12.0,
+    "height": 2.5
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     78.0,
+     100.0,
+     2.5
+    ],
+    "diameter": 8.1,
+    "height": 18.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin5"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     78.0,
+     100.0,
+     -1.0
+    ],
+    "diameter": 5.0,
+    "height": 22.5,
+    "operation": "cut",
+    "targets": [
+     "GaugePin5"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     72.0,
+     85.0,
+     0.0
+    ],
+    "height": 2.5,
+    "length": 12.0,
+    "operation": "join",
+    "targets": [
+     "GaugePin5"
+    ],
+    "width": 10.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      2.5
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "align": "center",
+    "angle": 0,
+    "at": [
+     78.0,
+     90.0
+    ],
+    "height": 3.5,
+    "text": "8.1",
+    "vertical_align": "middle"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "direction": "negative",
+    "distance": 0.6,
+    "operation": "cut",
+    "targets": [
+     "GaugePin5"
+    ]
+   }
+  }
+ ]
+}
