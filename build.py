@@ -166,6 +166,7 @@ def build_bottom_plate():
     cmds = [cyl("BottomPlate", [0, 0, 0], D["plate_d"], D["plate_t"])]
     for ux, uy in SHELL_BOSSES:
         cmds.append(cyl(base=[ux * br, uy * br, -2], d=D["plate_hole_d"], h=8, op="cut"))
+        cmds.append(cyl(base=[ux * br, uy * br, -1], d=D["plate_cb_d"], h=D["plate_cb_depth"] + 1, op="cut"))   # ネジ頭の座ぐり
     # スタックの位置決め: 後ろレール + 両端リップ (前はサドル壁が受ける)。スタックは底板に直置き
     cmds.append(box(corner=[-D["rail_half_l"], mb_y0 - D["stack_clr"] - D["rail_t"], D["plate_t"]],
                     size=[2 * D["rail_half_l"], D["rail_t"], D["lip_h"]], op="join"))
@@ -187,6 +188,22 @@ def build_bottom_plate():
     for span in D["saddle_walls"]:                                # サーボ線の出口 (どちらの端から出ても通るよう両壁)
         cmds.append(box(corner=[SERVO_CX + span[0] - 0.5, -D["saddle_notch_w"] / 2, wall_z],
                         size=[span[1] - span[0] + 1, D["saddle_notch_w"], D["saddle_notch_h"]], op="cut"))
+    # シェルの位置決めタブ: シェル内壁に沿う円弧。柱 (0/90/180/270°) とスタックの角を避けた角度に置く
+    r_out = D["base_d"] / 2 - D["shell_wall"] - D["ring_clr"]
+    r_in = r_out - D["ring_t"]
+    cmds.append({"command": "sketch.create", "params": {"plane": "XY", "offset": D["plate_t"]}})
+    for a in D["ring_tabs"]:
+        def pt(r, deg):
+            return [r2(r * math.cos(math.radians(deg))), r2(r * math.sin(math.radians(deg)))]
+        a0, a1 = a - D["ring_tab_span"] / 2, a + D["ring_tab_span"] / 2
+        cmds += [{"command": "sketch.arc.three_point", "params": {"start": pt(r_out, a0), "through": pt(r_out, a), "end": pt(r_out, a1)}},
+                 {"command": "sketch.arc.three_point", "params": {"start": pt(r_in, a0), "through": pt(r_in, a), "end": pt(r_in, a1)}},
+                 {"command": "sketch.line", "params": {"points": [pt(r_in, a0), pt(r_out, a0)]}},
+                 {"command": "sketch.line", "params": {"points": [pt(r_in, a1), pt(r_out, a1)]}}]
+    cmds.append({"command": "sketch.finish", "params": {}})
+    cmds.append({"command": "solid.extrude", "params": {"distance": D["ring_h"], "operation": "join"}})
+    cmds.append(soften("BottomPlate", [[r_out * math.cos(math.radians(a)), r_out * math.sin(math.radians(a)), D["plate_t"] + D["ring_h"]]
+                                       for a in D["ring_tabs"]], 0.5, chamfer=True))       # シェルを被せるときの入口
     r = D["plate_d"] / 2
     cmds += [soften("BottomPlate", [[r, 0, D["plate_t"]]], 1),
              soften("BottomPlate", [[r, 0, 0]], 0.6, chamfer=True)]                     # ベッド側は面取り (象の足も逃がす)

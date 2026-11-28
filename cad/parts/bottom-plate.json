@@ -33,6 +33,22 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
+     46.0,
+     0.0,
+     -1.0
+    ],
+    "diameter": 6.5,
+    "height": 3.5,
+    "operation": "cut",
+    "targets": [
+     "BottomPlate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
      0.0,
      46.0,
      -2.0
@@ -49,6 +65,22 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
+     0.0,
+     46.0,
+     -1.0
+    ],
+    "diameter": 6.5,
+    "height": 3.5,
+    "operation": "cut",
+    "targets": [
+     "BottomPlate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
      -46.0,
      0.0,
      -2.0
@@ -65,12 +97,44 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
+     -46.0,
+     0.0,
+     -1.0
+    ],
+    "diameter": 6.5,
+    "height": 3.5,
+    "operation": "cut",
+    "targets": [
+     "BottomPlate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
      0.0,
      -46.0,
      -2.0
     ],
     "diameter": 3.4,
     "height": 8.0,
+    "operation": "cut",
+    "targets": [
+     "BottomPlate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     0.0,
+     -46.0,
+     -1.0
+    ],
+    "diameter": 6.5,
+    "height": 3.5,
     "operation": "cut",
     "targets": [
      "BottomPlate"
@@ -245,6 +309,312 @@
      "BottomPlate"
     ],
     "width": 6.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "offset": 4,
+    "plane": "XY"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     29.91,
+     39.69
+    ],
+    "start": [
+     39.69,
+     29.91
+    ],
+    "through": [
+     35.14,
+     35.14
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     29.01,
+     38.49
+    ],
+    "start": [
+     38.49,
+     29.01
+    ],
+    "through": [
+     34.08,
+     34.08
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      38.49,
+      29.01
+     ],
+     [
+      39.69,
+      29.91
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      29.01,
+      38.49
+     ],
+     [
+      29.91,
+      39.69
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     -39.69,
+     29.91
+    ],
+    "start": [
+     -29.91,
+     39.69
+    ],
+    "through": [
+     -35.14,
+     35.14
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     -38.49,
+     29.01
+    ],
+    "start": [
+     -29.01,
+     38.49
+    ],
+    "through": [
+     -34.08,
+     34.08
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -29.01,
+      38.49
+     ],
+     [
+      -29.91,
+      39.69
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -38.49,
+      29.01
+     ],
+     [
+      -39.69,
+      29.91
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     -10.33,
+     -48.61
+    ],
+    "start": [
+     -23.33,
+     -43.88
+    ],
+    "through": [
+     -17.0,
+     -46.7
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     -10.02,
+     -47.15
+    ],
+    "start": [
+     -22.63,
+     -42.56
+    ],
+    "through": [
+     -16.49,
+     -45.29
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -22.63,
+      -42.56
+     ],
+     [
+      -23.33,
+      -43.88
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -10.02,
+      -47.15
+     ],
+     [
+      -10.33,
+      -48.61
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     23.33,
+     -43.88
+    ],
+    "start": [
+     10.33,
+     -48.61
+    ],
+    "through": [
+     17.0,
+     -46.7
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     22.63,
+     -42.56
+    ],
+    "start": [
+     10.02,
+     -47.15
+    ],
+    "through": [
+     16.49,
+     -45.29
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.02,
+      -47.15
+     ],
+     [
+      10.33,
+      -48.61
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      22.63,
+      -42.56
+     ],
+     [
+      23.33,
+      -43.88
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3,
+    "operation": "join",
+    "targets": [
+     "BottomPlate"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "BottomPlate",
+    "distance": 0.5,
+    "edges": [
+     [
+      35.14,
+      35.14,
+      7.0
+     ],
+     [
+      -35.14,
+      35.14,
+      7.0
+     ],
+     [
+      -17.0,
+      -46.7,
+      7.0
+     ],
+     [
+      17.0,
+      -46.7,
+      7.0
+     ]
+    ]
    }
   },
   {
