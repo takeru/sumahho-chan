@@ -14,16 +14,19 @@
   .eye.happy { height:5%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
   .eye.sleep { height:2%; }
   .eye.blink { height:2%; }
+  .eye.listen { height:19%; top:36.5%; }
   #mouth { position:absolute; left:50%; top:66%; width:26%; height:3.5%;
     transform:translateX(-50%); background:#f5f5f5; border-radius:999px;
     transition: all .15s; }
   #mouth.talk { height:9%; border-radius:50%; }
   #mouth.happy { height:10%; border-radius: 0 0 999px 999px; }
+  #mouth.listen { width:7%; height:4%; border-radius:50%; }
   #bar { position:absolute; left:0; right:0; bottom:0; padding:10px;
-    display:flex; gap:8px; justify-content:center; align-items:center; }
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
   button { font-size:15px; padding:10px 14px; border-radius:10px; border:0;
-    background:#2b2b2b; color:#eee; }
-  #status { color:#888; font-size:12px; }
+    background:#2b2b2b; color:#eee; white-space:nowrap; }
+  /* 状態の文字は 1 行下に置く (長さが変わってもボタンの位置が動かないように) */
+  #status { flex-basis:100%; text-align:center; color:#888; font-size:12px; }
 </style>
 </head>
 <body>
@@ -33,6 +36,7 @@
   <div id="mouth"></div>
   <div id="bar">
     <button id="bleBtn">首とつなぐ (BLE)</button>
+    <button id="testBtn">首テスト</button>
     <span id="status">未接続</span>
   </div>
 </div>
@@ -47,13 +51,22 @@ const eyeL = document.getElementById("eyeL");
 const eyeR = document.getElementById("eyeR");
 const mouth = document.getElementById("mouth");
 
+// 状態表示: 首の接続状態は残し、お知らせは数秒で接続状態の表示に戻す
+let bleStatus = "未接続", noteTimer = 0;
+function showBle(text) { bleStatus = text; statusEl.textContent = text; }
+function note(text) {
+  statusEl.textContent = text;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { statusEl.textContent = bleStatus; }, 4000);
+}
+
 async function sendNeck(cmd) {
   if (!rxChar) return;
   try {
     const data = new TextEncoder().encode(cmd + "\n");
     // BLEの1回書き込みは20バイトまで。コマンドは短い前提
     await rxChar.writeValue(data);
-  } catch (e) { statusEl.textContent = "送信失敗: " + e.message; }
+  } catch (e) { note("送信失敗: " + e.message); }
 }
 
 document.getElementById("bleBtn").addEventListener("click", async () => {
@@ -63,23 +76,24 @@ document.getElementById("bleBtn").addEventListener("click", async () => {
     });
     device.addEventListener("gattserverdisconnected", () => {
       rxChar = null;
-      statusEl.textContent = "切断された（もう一度ボタンで接続）";
+      showBle("切断された（もう一度ボタンで接続）");
     });
     const server = await device.gatt.connect();
     const service = await server.getPrimaryService(UART_SERVICE);
     rxChar = await service.getCharacteristic(UART_RX);
-    statusEl.textContent = "首と接続中: " + (device.name || "");
+    showBle("首と接続中: " + (device.name || ""));
     sendNeck("CENTER");
   } catch (e) {
-    statusEl.textContent = "接続失敗: " + e.message;
+    showBle("接続失敗: " + e.message);
   }
 });
 
-// 顔の状態を変える: normal | happy | sleep | talk
+// 顔の状態を変える: normal | happy | sleep | talk | listen
+const EYE = { happy: "happy", sleep: "sleep", listen: "listen" };
+const MOUTH = { happy: "happy", talk: "talk", listen: "listen" };
 function setFace(state) {
-  for (const el of [eyeL, eyeR]) el.className = "eye" + (state === "happy" ? " happy" : state === "sleep" ? " sleep" : "");
-  mouth.className = state === "talk" ? "talk" : state === "happy" ? "happy" : "";
-  mouth.id = "mouth";
+  for (const el of [eyeL, eyeR]) el.className = "eye " + (EYE[state] || "");
+  mouth.className = MOUTH[state] || "";
 }
 
 // まばたき
@@ -95,21 +109,82 @@ async function pollIntent() {
     const res = await fetch("/intent", { cache: "no-store" });
     const data = await res.json();
     if (data && data.cmd) {
-      if (data.cmd.startsWith("FACE:")) setFace(data.cmd.slice(5));
+      // 自分で聞き取っているあいだは、届くのが遅れた顔の指示で listen の顔を消さない
+      const hearing = earState === "starting" || earState === "listening";
+      if (data.cmd.startsWith("FACE:")) { if (!hearing) setFace(data.cmd.slice(5)); }
       else sendNeck(data.cmd);
     }
   } catch (e) { /* agent未起動時は無視 */ }
 }
-setInterval(pollIntent, 600);
+setInterval(pollIntent, 300);
 
-// 画面タップでも試せるように: 左/右/真ん中で向きを変える
-document.getElementById("face").addEventListener("click", (ev) => {
-  if (ev.target.tagName === "BUTTON") return;
-  const x = ev.clientX / window.innerWidth;
-  if (x < 0.35) sendNeck("PAN 55");
-  else if (x > 0.65) sendNeck("PAN 125");
-  else sendNeck("NOD");
+// 画面が消えるとこのページは止まり、首も動かなくなる。表示中は画面を点けたままにする
+let wakeLock = null;
+async function keepAwake() {
+  if (wakeLock || !("wakeLock" in navigator)) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } catch (e) { /* 省電力モードなどで断られたら、そのまま続ける */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") keepAwake();
 });
+keepAwake();
+
+// 耳が browser のとき: Chrome の音声認識 (日本語) で聞き取り、文字を agent.py に渡す
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+let earState = "idle";  // idle → asking (agent に合図中) → starting → listening → sending → idle
+const post = (path, body) =>  // agent.py が固まっていても、待ち続けて操作不能にならないようにする
+  fetch(path, { method: "POST", body, signal: AbortSignal.timeout(5000) });
+
+async function sendHeard(text) {
+  try {
+    const res = await post("/heard", text);
+    if (!res.ok) note("聞き取った言葉を渡せない: " + res.status);
+  } catch (e) { note("agent.py に届かない"); }
+}
+
+function startRecognition() {
+  let heard = "", done = false;
+  const finish = async () => {  // 結果あり・なし・失敗のどれでも、ここを 1 回だけ通って空文字でも必ず返す
+    if (done) return;
+    done = true; recog = null; earState = "sending";  // 渡し終えるまで次の聞き取りを始めない
+    setFace("normal");
+    try { await sendHeard(heard); } finally { earState = "idle"; }
+  };
+  earState = "starting";
+  if (!SR) { note("このブラウザは音声認識に未対応"); finish(); return; }
+  const r = new SR();
+  r.lang = "ja-JP"; r.interimResults = false; r.continuous = false;
+  r.onstart = () => { earState = "listening"; setFace("listen"); };
+  r.onresult = (ev) => { heard = ev.results[0][0].transcript; };
+  r.onerror = (ev) => note("音声認識: " + ev.error);
+  r.onend = finish;
+  recog = r;
+  try { r.start(); } catch (e) { note("音声認識を始められない: " + e.message); finish(); }
+}
+
+// 顔をタップ: agent.py に「話しかけるよ」の合図を送る。聞き取り中のタップは「話し終わった」
+document.getElementById("face").addEventListener("click", async (ev) => {
+  if (ev.target.closest("#bar")) return;  // 下のボタンや状態表示のタップは合図にしない
+  keepAwake();
+  if (earState === "listening") { recog.stop(); return; }
+  if (earState !== "idle") return;  // 合図中・開始中の連打で聞き取りを重ねない
+  earState = "asking";
+  let recognize = false;
+  try {
+    const res = await post("/listen");
+    if (res.status === 409) note("いま返事中…");
+    else if (!res.ok) note("合図を送れない: " + res.status);
+    else if (res.status === 200) recognize = (await res.json()).recognize === true;
+  } catch (e) { note("agent.py に届かない"); }
+  if (recognize) startRecognition(); else earState = "idle";
+});
+
+// 配線の確認用: 会話なしで首だけ動かす
+document.getElementById("testBtn").addEventListener("click", () => sendNeck("NOD"));
 </script>
 </body>
 </html>

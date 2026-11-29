@@ -5,7 +5,7 @@
 
 ## コントローラは2案（コマンド体系は共通）
 - **A案（本命）：ATOM Lite（手持ち）＋ ATOMIC Motion Base v1.2（¥1,606、電力モニター付き）**
-  - ファーム：`neck-atom/neck-atom.ino`（Arduino / M5Atom ライブラリの AtomMotion、BLE は ESP32 コア標準）
+  - ファーム：`neck-atom/neck-atom.ino`（Arduino / M5Atomic-Motion ライブラリの M5AtomicMotion、BLE は ESP32 コア標準）
   - 接続：**BLE UART**（2026-11-18 に Wi-Fi/HTTP から変更）。スマホ側は face.html が
     Web Bluetooth で中継する（micro:bit 版と同じ UUID 体系）。デバイス名は `HandAgent-Neck`
   - Wi-Fi を使わないので SSID/パスワード設定は不要。消費電力も下がる
@@ -55,7 +55,8 @@ Claude API ⇄ agent.py (Termux/Python, スマホ内)
 1. Termux で `python agent.py`（SETUP.md の手順が済んでいる前提）
 2. スマホの Chrome で http://127.0.0.1:8765/ を開く → 顔が出る
 3. 「首とつなぐ (BLE)」ボタンを押して接続先を選ぶ（A案は `HandAgent-Neck`、B案は micro:bit。接続時に CENTER が送られ、A案は挨拶にうなずく）
-4. 画面タップ（左/右/中央）でも首が動けば配線OK。本番は会話に連動（返事のときに NOD など）
+4. 「首テスト」ボタンでうなずけば配線OK。本番は会話に連動（返事のときに NOD など）
+5. 顔をタップすると聞き取りが始まる（録音する耳では、もう一度タップで話し終わり）
 
 ## コンパクト設計目標（2026-11-18 ユーザー希望）
 全体を小さくまとめる。目標フットプリントは土台 Ø約80mm、顔（楽天ハンド）を立てて載せる形。

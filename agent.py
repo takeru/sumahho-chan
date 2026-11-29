@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Rakuten Hand を「生きてるAIエージェント」にする MVP ループ。
 
-Termux 上で動かす前提。耳と頭脳は環境変数で差し替えられる（既定は従来どおり）:
+Termux 上で動かす前提。耳と頭脳は環境変数で差し替えられる:
   - 聞く (AGENT_EAR):
-      android   termux-speech-to-text (Termux:API / Android音声認識) ← 既定
+      browser   Chrome の顔ページで日本語の音声認識 (マイク許可・ネット接続が必要) ← 既定
+      android   termux-speech-to-text (Termux:API は英語固定で、日本語は聞き取れない)
       amivoice  termux-microphone-record で録音して AmiVoice API に送る (AMIVOICE_APPKEY)
       keyboard  文字で入力する (Termux の無い PC で頭脳だけ試すとき)
   - 考える (AGENT_BRAIN):
@@ -17,7 +18,9 @@ Termux 上で動かす前提。耳と頭脳は環境変数で差し替えられ�
   export ANTHROPIC_API_KEY=...   # 端末上でだけ入力する。チャットに貼らない
   python agent.py
 
-Enter を押すと聞き取り開始。「おわり」と言うか Ctrl+C で終了。
+browser は Chrome で顔ページを開き、顔をタップして聞き取り開始。
+android / amivoice は画面タップか Enter で開始。AmiVoice は再タップか Enter、または30秒で終了。
+keyboard は1行ずつ文字入力。「おわり」と言うか Ctrl+C / stdin の EOF で終了。
 """
 
 import json
@@ -81,6 +84,10 @@ SYSTEM = (
 # agent は「意図」だけ出す。実際のサーボ制御は首側 (ATOM Lite)、顔表示と
 # BLE 転送は face.html 側が担当する(face.html が /intent をポーリング)。
 INTENTS: "queue.Queue[str]" = queue.Queue()
+EVENTS: "queue.Queue[tuple[str, str]]" = queue.Queue()
+BROWSER_MODE = False  # main() で耳を決めてから HTTP サーバを起動する
+BROWSER_READY = threading.Event()
+BROWSER_LOCK = threading.Lock()  # 準備の変更と /heard の受付をひとまとまりにする
 
 # (旧 Wi-Fi 版の首への直送先。BLE 版では未設定でよい: 意図キュー経由で
 #  face.html が BLE 転送する)
@@ -102,11 +109,78 @@ def look(cmd: str) -> None:
 
 
 def face(state: str) -> None:
-    """顔の状態: normal / happy / sleep / talk"""
+    """顔の状態: normal / happy / sleep / talk / listen"""
     INTENTS.put(f"FACE:{state}")
 
 
 class _Handler(BaseHTTPRequestHandler):
+    def same_origin(self) -> bool:
+        """自分が配った顔ページか、Origin を持たないローカルクライアントだけ許可する。"""
+        host = self.headers.get("Host")
+        port = self.server.server_port
+        origin = self.headers.get("Origin")
+        return (host in (f"127.0.0.1:{port}", f"localhost:{port}")
+                and (origin is None or origin == f"http://{host}"))
+
+    def do_POST(self) -> None:  # noqa: N802
+        if self.path not in ("/listen", "/heard"):
+            self.send_error(404)
+            return
+        if not self.same_origin():
+            self.send_error(403)
+            return
+        if self.path == "/heard":
+            self.receive_heard()
+            return
+        if BROWSER_MODE:
+            with BROWSER_LOCK:
+                ready = BROWSER_READY.is_set()
+            if not ready:
+                self.send_error(409)
+                return
+            body = json.dumps({"recognize": True}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        else:
+            EVENTS.put(("tap", ""))
+            self.send_response(204)
+            self.end_headers()
+
+    def receive_heard(self) -> None:
+        """短い UTF-8 の認識結果を、1回の待機につき1件だけ受け取る。"""
+        length = self.headers.get("Content-Length", "")
+        try:
+            if not length.isascii() or not length.isdigit() or self.headers.get("Transfer-Encoding"):
+                raise ValueError
+            size = int(length)
+        except ValueError:
+            self.send_error(400)
+            return
+        if size > 2000:
+            self.send_error(413)
+            return
+        try:
+            body = self.rfile.read(size)
+            if len(body) != size:
+                raise ValueError
+            text = body.decode("utf-8")
+        except ValueError:  # UnicodeDecodeError も含む
+            self.send_error(400)
+            return
+        with BROWSER_LOCK:
+            accepted = BROWSER_MODE and BROWSER_READY.is_set()
+            if accepted:
+                BROWSER_READY.clear()
+                EVENTS.put(("heard", text))
+        if not accepted:
+            self.send_error(409)
+            return
+        self.send_response(204)
+        self.end_headers()
+
     def do_GET(self) -> None:  # noqa: N802 (BaseHTTPRequestHandler の規約)
         if self.path == "/intent":
             try:
@@ -161,24 +235,106 @@ def _post(url: str, body: bytes, headers: dict) -> dict:
 
 
 # ---- 聞く -----------------------------------------------------------------
+def read_stdin() -> None:
+    """stdin の行と EOF を、端末・パイプともに順番どおり届ける。"""
+    for line in sys.stdin:
+        EVENTS.put(("key", line.rstrip("\r\n")))
+    EVENTS.put(("eof", ""))
+
+
+def discard_events() -> None:
+    """開始前に溜まった操作・認識結果を捨てる。EOF は終了として扱う。"""
+    while True:
+        try:
+            kind, _ = EVENTS.get_nowait()
+        except queue.Empty:
+            return
+        if kind == "eof":
+            raise EOFError
+
+
+def wait_go(prompt: str, timeout: float | None = None, *, discard_pending: bool = False) -> bool:
+    """Enter かタップを待つ。開始待ちだけ古い操作を捨て、EOF なら終了する。"""
+    if discard_pending:
+        discard_events()
+    print(prompt, end="", flush=True)
+    try:
+        kind, _ = EVENTS.get(timeout=timeout)
+    except queue.Empty:
+        return False
+    if kind == "eof":
+        raise EOFError
+    return True
+
+
+def listen_browser() -> str:
+    """顔ページの音声認識から届く1発話を待つ。顔の表示はページが担当する。"""
+    try:
+        with BROWSER_LOCK:
+            discard_events()
+            BROWSER_READY.set()
+        print("\n顔をタップして話しかけてください (Chrome で顔ページを開いておく) > ",
+              end="", flush=True)
+        while True:
+            kind, text = EVENTS.get()
+            if kind == "eof":
+                raise EOFError
+            if kind == "heard":
+                return text.strip()
+    finally:
+        with BROWSER_LOCK:
+            BROWSER_READY.clear()
+
+
 def listen_android() -> str:
-    """Android音声認識で1発話ぶん聞き取って文字列で返す。"""
-    input("\n[Enter] で聞き取り開始 > ")
-    result = subprocess.run(
-        ["termux-speech-to-text"], capture_output=True, text=True, check=False
-    )
-    return result.stdout.strip()
+    """Enter かタップで Android 音声認識を始め、1発話ぶん返す。"""
+    wait_go("\n[Enter] か画面タップで聞き取り開始 > ", discard_pending=True)
+    try:
+        # -p なしだと出力の最終行だけが返り、失敗の JSON が "}" に化ける。全部受け取って自分で読む
+        with subprocess.Popen(
+            ["termux-speech-to-text", "-p"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        ) as proc:
+            face("listen")
+            try:
+                text, _ = proc.communicate()
+            except BaseException:
+                proc.kill()
+                proc.wait()
+                raise
+        return stt_result(text)
+    finally:
+        face("normal")
+
+
+def stt_result(out: str) -> str:
+    """termux-speech-to-text -p の出力 (途中経過が 1 行ずつ) から最終結果を取り出す。"""
+    try:
+        err = json.loads(out)
+    except ValueError:
+        err = None
+    if isinstance(err, dict) and "error" in err:  # 許可がないときなどは JSON の error で返る
+        raise RuntimeError(f"音声認識に失敗: {err['error']}")
+    lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+    return lines[-1] if lines else ""
 
 
 def listen_keyboard() -> str:
-    return input("\n⌨  > ").strip()
+    """先読みされた行も捨てずに返す。タップは文字入力には使わない。"""
+    print("\n⌨  > ", end="", flush=True)
+    while True:
+        kind, text = EVENTS.get()
+        if kind == "eof":
+            raise EOFError
+        if kind == "key":
+            return text.strip()
 
 
-def record_until_enter(path: Path) -> None:
-    """Enter から Enter まで録音する (Ogg Opus。Android 10 以上)。"""
-    input("\n[Enter] で録音開始 > ")
+def record_until_stop(path: Path) -> None:
+    """Enter かタップで録音を開始・停止する。最大30秒 (Ogg Opus、Android 10 以上)。"""
+    wait_go("\n[Enter] か画面タップで録音開始 > ", discard_pending=True)
     rec = ["termux-microphone-record"]
     try:  # 開始を頼んだ時点から、中断されても必ず停止を頼む (録音は別サービスで続くため)
+        deadline = time.monotonic() + REC_LIMIT_S
         # -f のファイルが既にあると録音は始まらない。path は毎回新しい場所を渡すこと
         started = subprocess.run(
             [*rec, "-f", str(path), "-e", "opus", "-r", "16000", "-c", "1", "-l", str(REC_LIMIT_S)],
@@ -186,9 +342,14 @@ def record_until_enter(path: Path) -> None:
         ).stdout
         if "Recording started" not in started:  # 失敗も終了コード 0 で本文に出る
             raise RuntimeError(f"録音を開始できません: {started.strip()}")
-        input("🎙  録音中… 話し終えたら [Enter] > ")
+        face("listen")
+        wait_go("🎙  録音中… 話し終えたら [Enter] か画面タップ > ",
+                timeout=max(0, deadline - time.monotonic()))
     finally:
-        subprocess.run([*rec, "-q"], capture_output=True, check=False, timeout=10)
+        try:
+            subprocess.run([*rec, "-q"], capture_output=True, check=False, timeout=10)
+        finally:
+            face("normal")
     # -q は停止を頼むだけでファイルの確定を待たない。サイズが落ち着くまで待つ
     deadline = time.monotonic() + 5
     last, same = -1, 0
@@ -228,16 +389,19 @@ def amivoice_recognize(cfg: dict, audio: bytes) -> str:
 def listen_amivoice(cfg: dict) -> str:
     with tempfile.TemporaryDirectory() as tmp:  # 中断しても録音ファイルを残さない
         path = Path(tmp) / "rec.ogg"
-        record_until_enter(path)
+        record_until_stop(path)
         return amivoice_recognize(cfg, path.read_bytes())
 
 
 def ear_config(env=os.environ):
     """AGENT_EAR から「1 発話ぶんの文字列を返す関数」を作る。"""
-    name = env.get("AGENT_EAR", "android")
+    name = env.get("AGENT_EAR", "browser")
+    if name == "browser":
+        return listen_browser
     if name == "keyboard":
         return listen_keyboard
     if name == "android":
+        print("注意: この Termux:API の音声認識は英語固定で、日本語は聞き取れません。", file=sys.stderr)
         if not shutil.which("termux-speech-to-text"):
             sys.exit("termux-speech-to-text がありません。PC で試すなら AGENT_EAR=keyboard")
         return listen_android
@@ -251,7 +415,7 @@ def ear_config(env=os.environ):
             "words": env.get("AMIVOICE_WORDS", "スマッホチャン すまっほちゃん"),
         }
         return lambda: listen_amivoice(cfg)
-    sys.exit(f"AGENT_EAR={name} は未対応です (android / amivoice / keyboard)")
+    sys.exit(f"AGENT_EAR={name} は未対応です (browser / android / amivoice / keyboard)")
 
 
 # ---- 考える ---------------------------------------------------------------
@@ -328,12 +492,20 @@ def think(cfg: dict, history: list[dict]) -> str:
 
 
 def main() -> None:
+    global BROWSER_MODE
     brain = brain_config()
     listen = ear_config()
+    BROWSER_MODE = listen is listen_browser
     history: list[dict] = []
     start_face_server()
+    threading.Thread(target=read_stdin, daemon=True).start()
     look("CENTER")
-    speak("おはようございます。エンターを押してから話しかけてください。")
+    if BROWSER_MODE:
+        speak("おはようございます。顔をタップしてから話しかけてください。")
+    elif listen is listen_keyboard:
+        speak("おはようございます。文字を入力して、エンターを押してください。")
+    else:
+        speak("おはようございます。画面をタップするか、エンターを押してから話しかけてください。")
     while True:
         try:
             user_text = listen()
