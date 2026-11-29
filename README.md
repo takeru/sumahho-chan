@@ -12,9 +12,8 @@
   - 聞く: Chrome の音声認識 (顔ページ) / 考える: Claude API / 話す: Android TTS
   - 聞く・考えるは環境変数で差し替えられる (AmiVoice、さくらの AI Engine、手元の OpenAI 互換サーバ)
   - 顔は単一HTMLのフルスクリーンUI (`agent/face.html`)。顔のタップで話しかけ、意図キュー経由で首と連動
-- **首**: ATOM Lite + ATOMIC Motion Base v1.2 + サーボ×2 (パン: SG90 / チルト: MG90S)
+- **首**: ATOM Lite / ATOM Matrix + サーボ×2 (パン: SG90 / チルト: MG90S)。サーボは ATOM のピンから直接動かすか、ATOMIC Motion Base v1.2 経由 (ビルド時の設定で選ぶ)
   - ファームウェア `neck/neck-atom/neck-atom.ino` は BLE UART ペリフェラル (名前: HandAgent-Neck)
-  - 旧案の MakeCode 版は `neck/neck-microbit.ts`
 - **土台**: Ø104 の円形ベースにスタックとパンサーボを内蔵 (全高 約202mm)
 
 ## どこに何があるか
@@ -22,7 +21,7 @@
 | 場所 | 中身 |
 |---|---|
 | `agent/` | スマホで動かすソフト。`agent.py`（会話ループ）と `face.html`（顔）の 2 ファイルを端末の同じフォルダに置けば動く |
-| `neck/` | 首のファームウェア（ATOM 用の Arduino スケッチと、旧案の micro:bit 用） |
+| `neck/` | 首のファームウェア（ATOM 用の Arduino スケッチ） |
 | `tests/` | `agent.py` のテスト（偽の HTTP サーバと偽の Termux コマンドを使うので、PC だけで動く） |
 | `tools/` | 確認用の道具。`fake_brain.py` は決まった返事を返す頭脳で、API キーなしで経路を確かめられる |
 | ルート直下と `cad/` | 機構の設計（`params.json`、`build.py`、`check_assembly.py`、シミュレーターなど。下の CAD の節） |

@@ -1,20 +1,17 @@
 /*
- * Rakuten Hand エージェント用「首」ファームウェア (ATOM Lite / ATOM Matrix + ATOMIC Motion Base)
+ * Rakuten Hand エージェント用「首」ファームウェア (ATOM Lite / ATOM Matrix。サーボは直接 PWM か ATOMIC Motion Base)
  * BLE 版 (2026-11-18 Wi-Fi/HTTP 版から書き換え)
  *
  * 役割: スマホの顔ページ(face.html)から BLE UART でコマンドを受けて
  *       パン/チルトのサーボ2個を動かす。角度制限・なめらか動作・
- *       ジェスチャ・ゆらぎは、micro:bit 版(neck-microbit.ts)と
- *       同じくこちら側で完結させる。
+ *       ジェスチャ・ゆらぎは、こちら側で完結させる。
  *
  * 接続の流れ:
  *   agent.py → (http://127.0.0.1:8765/intent) → face.html
- *     → Web Bluetooth → このファーム → Motion Base 経由でサーボ
+ *     → Web Bluetooth → このファーム → サーボ (ATOM のピンから直接、または Motion Base 経由)
  *   face.html の「首とつなぐ (BLE)」ボタンで "HandAgent-Neck" を選ぶ。
  *
  * BLE: Nordic UART Service
- *   (micro:bit の標準の UART は RX と TX の UUID が逆なので、face.html は
- *    そのままでは micro:bit 版につながらない。NECK.md の B案を参照)
  *   Service : 6e400001-b5a3-f393-e0a9-e50e24dcca9e
  *   RX      : 6e400002-... (スマホ -> 首, Write) コマンド受信
  *   TX      : 6e400003-... (首 -> スマホ, Notify) 状態通知
@@ -22,7 +19,7 @@
  *   Wi-Fi を使わないので secrets.h は不要になり、消費電力も下がる。
  *
  * 前提ライブラリ (ライブラリマネージャから入れる):
- *   - "M5Atomic-Motion" Motion Base (M5AtomicMotion クラス)
+ *   - "M5Atomic-Motion" Motion Base (M5AtomicMotion クラス。USE_MOTION_BASE=1 のときだけ)
  *   - "Adafruit NeoPixel" 本体の LED
  *   - BLE は ESP32 Arduino コア標準 (追加ライブラリ不要)。
  *   - "M5Atom" は使わない (0.1.3 は FastLED 3.10.10 との組み合わせで
@@ -30,12 +27,23 @@
  * コンパイル (リポジトリのルートで):
  *   arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck/neck-atom
  *
- * コマンドは neck-microbit.ts と共通 (改行区切り):
+ * コマンド (改行区切り。NECK.md のコマンド一覧を参照):
  *   PAN <0-180> / TILT <40-140> / LOOK <pan> <tilt> / CENTER /
  *   NOD / SHAKE / SWAY ON|OFF
  *
- * 配線: パンサーボ -> Motion Base のサーボch1 / チルトサーボ -> ch2
- *       サーボ電源は Motion Base 側 (電池/USB) から供給される
+ * サーボの出し先はビルド時の設定 USE_MOTION_BASE で選ぶ (下の「ビルド時の設定」):
+ *   0 (既定) → ATOM のピンから直接 PWM (50Hz) を出す。M5Atomic-Motion ライブラリは不要。
+ *     配線: パンの信号 -> G22 / チルトの信号 -> G19 (底面のピンソケット。PAN_PIN / TILT_PIN で変えられる)
+ *           サーボの電源 (赤) -> 5V、GND (茶/黒) -> GND。信号は 3.3V のまま渡す。
+ *           USB の 5V はサーボ 2 個を力いっぱい動かすには足りないことがある。動きが怪しければ
+ *           サーボの電源を別の 5V から取り、GND だけ ATOM と共通にする
+ *     パルス幅は PAN_PULSE_0 / PAN_PULSE_180 / TILT_PULSE_0 / TILT_PULSE_180 [us] でサーボに合わせて調整する。
+ *     0 と 180 の値を入れ替えると、動く向きが逆になる
+ *   1 → Motion Base 経由 (I2C 0x38)。
+ *     配線: パンサーボ -> サーボch1 / チルトサーボ -> ch2。電源は Motion Base 側 (電池/USB)
+ * 設定はこのファイルを書き換えるか、コンパイル時に渡す:
+ *   arduino-cli compile --fqbn esp32:esp32:m5stack_atom \
+ *     --build-property "compiler.cpp.extra_flags=-DUSE_MOTION_BASE=1" neck/neck-atom
  *
  * LED: サーボをつながなくても首の向きが分かるように、いまの向きを光の点で出す。
  *   ATOM Matrix (5x5): 横がパン (左端 PAN_MIN 〜 右端 PAN_MAX)、
@@ -45,17 +53,56 @@
  */
 
 #include <Arduino.h>
-#include <Wire.h>
-#include <M5AtomicMotion.h>
 #include <Adafruit_NeoPixel.h>
 #include <freertos/message_buffer.h>
+#include <soc/gpio_periph.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <BLE2902.h>
 
+// ---- ビルド時の設定 (-D で渡せば、ここを書き換えなくても変えられる) -------------
+// サーボの出し先: 0 = ATOM のピンから直接 PWM / 1 = Motion Base (I2C)
+#ifndef USE_MOTION_BASE
+#define USE_MOTION_BASE 0
+#endif
+// 直接 PWM のときの信号ピン
+#ifndef PAN_PIN
+#define PAN_PIN 22
+#endif
+#ifndef TILT_PIN
+#define TILT_PIN 19
+#endif
+// 直接 PWM のときのパルス幅 [us]: 角度 0 度のとき / 180 度のとき。サーボの個体に合わせて調整する。
+// 動きが足りなければ幅を広げ、端で唸るなら狭める。0 と 180 の値を入れ替えると向きが逆になる
+#ifndef PAN_PULSE_0
+#define PAN_PULSE_0 500
+#endif
+#ifndef PAN_PULSE_180
+#define PAN_PULSE_180 2500
+#endif
+#ifndef TILT_PULSE_0
+#define TILT_PULSE_0 500
+#endif
+#ifndef TILT_PULSE_180
+#define TILT_PULSE_180 2500
+#endif
+
+#if USE_MOTION_BASE
+#include <Wire.h>
+#include <M5AtomicMotion.h>
 M5AtomicMotion atomMotion;
 const uint8_t PAN_CH = 0, TILT_CH = 1;  // 基板の ch1 / ch2 (ライブラリは 0 始まり)
+#else
+const int SERVO_HZ = 50, SERVO_BITS = 16;
+// ATOM の外に出ているピンのうち、本体の LED (G27) と I2C (G21 / G25) を除いたもの
+constexpr bool isServoPin(int pin) {
+  return pin == 19 || pin == 22 || pin == 23 || pin == 33 || pin == 26 || pin == 32;
+}
+static_assert(isServoPin(PAN_PIN) && isServoPin(TILT_PIN) && PAN_PIN != TILT_PIN,
+              "PAN_PIN / TILT_PIN は G19 G22 G23 G33 G26 G32 から、別々のものを選ぶ");
+// TODO: パルス幅の設定が「正で、周期 (20000us) 未満」であることもビルド時に確かめる
+#endif
 
 const int LED_PIN = 27;
 const int LED_COUNT = 25;           // ATOM Matrix は 25、ATOM Lite は 1
@@ -89,6 +136,46 @@ String rxBuffer = "";  // loop() だけが触る
 
 int clampPan(int v) { return min(PAN_MAX, max(PAN_MIN, v)); }
 int clampTilt(int v) { return min(TILT_MAX, max(TILT_MIN, v)); }
+
+#if USE_MOTION_BASE
+// いまの向きをサーボに出す (Motion Base 経由)
+void writeServos() {
+  atomMotion.setServoAngle(PAN_CH, (uint8_t)panNow);
+  atomMotion.setServoAngle(TILT_CH, (uint8_t)tiltNow);
+}
+#else
+// 角度をパルス幅 [us] に直す (pulse0 > pulse180 なら向きが逆になる)
+int32_t angleToPulseUs(int angle, int32_t pulse0, int32_t pulse180) {
+  return pulse0 + (pulse180 - pulse0) * angle / 180;
+}
+
+uint32_t pulseToDuty(int32_t us) {
+  return (uint64_t)us * ((1u << SERVO_BITS) - 1) * SERVO_HZ / 1000000;
+}
+
+// PWM を出しているピンの HIGH の長さを測る。測れなければ 0。
+// digitalRead() / pulseIn() は PWM に割り当てたピンを読めず、gpio_set_direction() で入力にすると
+// PWM の出力が外れるので、入力だけ有効にして生の値を読む
+unsigned long measurePulseUs(int pin) {
+  PIN_INPUT_ENABLE(GPIO_PIN_MUX_REG[pin]);
+  unsigned long start = micros();
+  auto waitFor = [&](int level) {
+    while (gpio_get_level((gpio_num_t)pin) != level) {
+      if (micros() - start > 60000) return false;  // 50Hz の 3 周期ぶん待っても変わらない
+    }
+    return true;
+  };
+  if (!waitFor(0) || !waitFor(1)) return 0;
+  unsigned long rise = micros();
+  return waitFor(0) ? micros() - rise : 0;
+}
+
+// いまの向きをサーボに出す (ATOM のピンから直接 PWM)
+void writeServos() {
+  ledcWrite(PAN_PIN, pulseToDuty(angleToPulseUs(panNow, PAN_PULSE_0, PAN_PULSE_180)));
+  ledcWrite(TILT_PIN, pulseToDuty(angleToPulseUs(tiltNow, TILT_PULSE_0, TILT_PULSE_180)));
+}
+#endif
 
 // いまの向きと状態を LED に出す。変化がなければ何もしない
 void drawNeck() {
@@ -182,11 +269,24 @@ void setup() {
   leds.begin();
   leds.setBrightness(LED_BRIGHTNESS);
   drawNeck();
-  if (!atomMotion.begin(&Wire, M5_ATOMIC_MOTION_I2C_ADDR, 25, 21)) {
-    Serial.println("neck: Motion Base が見つからない (I2C 0x38)");
+#if USE_MOTION_BASE
+  bool found = atomMotion.begin(&Wire, M5_ATOMIC_MOTION_I2C_ADDR, 25, 21);
+  Serial.printf("neck: サーボは Motion Base 経由 (I2C 0x38)%s\n", found ? "" : "。応答がない (接続と給電を確認)");
+  writeServos();
+#else
+  bool panOk = ledcAttach(PAN_PIN, SERVO_HZ, SERVO_BITS);
+  bool tiltOk = ledcAttach(TILT_PIN, SERVO_HZ, SERVO_BITS);
+  Serial.printf("neck: サーボは直接 PWM。パン G%d (%d-%dus) / チルト G%d (%d-%dus)%s\n",
+                PAN_PIN, PAN_PULSE_0, PAN_PULSE_180, TILT_PIN, TILT_PULSE_0, TILT_PULSE_180,
+                panOk && tiltOk ? "" : " (設定に失敗)");
+  writeServos();
+  if (panOk && tiltOk) {  // ピンに出ている波形を自分で読み返して確かめる
+    for (int pin : {PAN_PIN, TILT_PIN}) {
+      Serial.printf("neck: G%d のパルス幅 %luus (設定 %luHz)\n", pin, measurePulseUs(pin),
+                    (unsigned long)ledcReadFreq(pin));
+    }
   }
-  atomMotion.setServoAngle(PAN_CH, panNow);
-  atomMotion.setServoAngle(TILT_CH, tiltNow);
+#endif
   rxMsgs = xMessageBufferCreate(512);
 
   BLEDevice::init(DEVICE_NAME);
@@ -261,6 +361,5 @@ void loop() {
   if (panNow > panTarget) panNow = max(panTarget, panNow - 2);
   if (tiltNow < tiltTarget) tiltNow = min(tiltTarget, tiltNow + 1);
   if (tiltNow > tiltTarget) tiltNow = max(tiltTarget, tiltNow - 1);
-  atomMotion.setServoAngle(PAN_CH, (uint8_t)panNow);
-  atomMotion.setServoAngle(TILT_CH, (uint8_t)tiltNow);
+  writeServos();
 }

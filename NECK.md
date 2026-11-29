@@ -3,9 +3,10 @@
 方針（2026-11-18 決定）：既製品の追尾スタンドはAIから命令できないので、
 首は自作する。楽天ハンド＝顔と頭脳、サーボ2個＝首。
 
-## コントローラは2案（コマンド体系は共通）
-- **A案（本命）：ATOM Lite（手持ち）＋ ATOMIC Motion Base v1.2（¥1,606、電力モニター付き）**
-  - ファーム：`neck/neck-atom/neck-atom.ino`（Arduino / M5Atomic-Motion ライブラリの M5AtomicMotion、BLE は ESP32 コア標準）
+## コントローラ
+- **ATOM Lite / ATOM Matrix（手持ち）。サーボは ATOM に直接つなぐか、ATOMIC Motion Base v1.2（¥1,606、電力モニター付き）経由**
+  - ファーム：`neck/neck-atom/neck-atom.ino`（Arduino。BLE は ESP32 コア標準、LED は Adafruit NeoPixel。
+    M5Atomic-Motion ライブラリは Motion Base 版をビルドするときだけ要る）
   - 書き込み：`arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck/neck-atom` でコンパイルし、
     `arduino-cli upload --fqbn esp32:esp32:m5stack_atom -p （シリアルポート） neck/neck-atom` で書き込む。
     シリアル（115200bps）に、接続・切断と受け取ったコマンドが出る
@@ -16,17 +17,23 @@
     Web Bluetooth で中継する（Nordic UART Service）。デバイス名は `HandAgent-Neck`
   - Wi-Fi を使わないので SSID/パスワード設定は不要。消費電力も下がる
   - ペアリングは Just Works（認証なし）。家庭内利用の前提
-  - サーボ配線：パン→サーボch1、チルト→サーボch2。サーボ電源は Motion Base 側
-    （電池 18350 900mAh / USB 給電）から供給される
+  - **サーボの出し先はビルド時の設定で選ぶ**（スケッチ冒頭の「ビルド時の設定」。`-D` で渡してもよい）
+    - `USE_MOTION_BASE=0`（既定）：ATOM のピンから直接サーボ用の PWM（50Hz）を出す。
+      配線は、パンの信号→G22、チルトの信号→G19（底面のピンソケット。`PAN_PIN` / `TILT_PIN` で変えられる）、
+      サーボの電源（赤）→5V、GND（茶/黒）→GND。
+      USB の 5V はサーボ 2 個を力いっぱい動かすには足りないことがある。動きが怪しければ、サーボの電源を別の 5V から取り、GND だけ共通にする
+    - `USE_MOTION_BASE=1`：Motion Base 経由。パン→サーボch1、チルト→サーボch2。サーボ電源は Motion Base 側
+      （電池 18350 900mAh / USB 給電）から供給される
+    - 例：`arduino-cli compile --fqbn esp32:esp32:m5stack_atom --build-property "compiler.cpp.extra_flags=-DUSE_MOTION_BASE=1" neck/neck-atom`
+  - **直接 PWM のパルス幅は調整できる**：`PAN_PULSE_0` / `PAN_PULSE_180` / `TILT_PULSE_0` / `TILT_PULSE_180`（マイクロ秒。既定は 500 と 2500）。
+    角度 0 度と 180 度のときの幅で、あいだは直線でつなぐ。動きが足りなければ広げ、端で唸るなら狭める。0 と 180 の値を入れ替えると向きが逆になる。
+    起動時のシリアルに、設定と、ピンで実測したパルス幅（既定なら正面で約 1500us）が出る。
+    LED の点は指令の角度を表すので、パルス幅で向きを逆にしても点の動く向きは変わらない
   - 在庫メモ：旧版 A090 は売り切れ・キット K053 は販売終了。買うのは v1.2（A090-V12）
-- **B案：micro:bit（手持ち）**
-  - ファーム：`neck/neck-microbit.ts`（MakeCode、bluetooth 拡張が必要）
-  - 接続：BLE UART。**face.html との接続は未確認で、このままでは動かない見込み**。
-    micro:bit の標準の UART は書き込み先が `6e400003-…` で、face.html が書き込む `6e400002-…`（ATOM 版の受信側）と逆になっている。
-    使うなら face.html 側で書き込み先を切り替える対応が要る（2026-11-29 に判明、未対応）
-  - 配線：パン信号→P0、チルト信号→P1、サーボ電源は基板の5V等（3Vピン不可、GND共通）
+- micro:bit を使う案（MakeCode 版）は 2026-11-29 に削除した。実機で動かしたことがなく、micro:bit の標準の BLE UART は
+  書き込み先の UUID が逆で、今の face.html からはつながらない見込みだったため。必要になったら git の履歴（`neck-microbit.ts`）から戻せる
 
-## 全体像（A案）
+## 全体像
 ```
 Claude API ⇄ agent.py (Termux/Python, スマホ内)
                │ 意図キュー (http://127.0.0.1:8765/intent)
@@ -34,8 +41,8 @@ Claude API ⇄ agent.py (Termux/Python, スマホ内)
             face.html (スマホの Chrome)
                │ Web Bluetooth (BLE UART)
                ▼
-            ATOM Lite + Motion Base (neck-atom.ino)
-               │ サーボ ch1=パン / ch2=チルト
+            ATOM (neck-atom.ino)
+               │ 直接 PWM（G22=パン / G19=チルト）か、Motion Base のサーボ ch1 / ch2（ビルド時の設定で選ぶ）
                ▼
             サーボ2個 + 台座に載った楽天ハンド
 ```
@@ -46,23 +53,16 @@ Claude API ⇄ agent.py (Termux/Python, スマホ内)
 ## 部品
 - サーボ SG90 相当 x2（パン用・チルト用）
 - スマホを固定する台座/雲台（パンサーボのホーンに載せる板＋スマホホルダー。3Dプリントでも工作でも可）
-- A案：ATOM Lite（手持ち）＋ ATOMIC Motion Base v1.2
-- B案：micro:bit（手持ち）＋モータードライバー基板 or ブレークアウト（サーボ電源の取り出し用）、サーボ用電源は基板の5V出力、なければ USB 5V を分岐（**micro:bit の 3V ピンからは取らない**、GND は共通）
+- ATOM Lite または ATOM Matrix（手持ち）。サーボは ATOM に直接つなぐか、ATOMIC Motion Base v1.2 を足してそこにつなぐ
 
-## 配線（B案のみ。A案はサーボを Motion Base に挿すだけ）
-- パンサーボ信号 → P0、チルトサーボ信号 → P1
-- サーボ電源(+/-) → 5V / GND（GND は micro:bit と共通）
-
-## micro:bit 側の準備
-1. MakeCode（https://makecode.microbit.org）で新規プロジェクト
-2. `neck/neck-microbit.ts` の内容を JavaScript 編集画面に貼る
-3. 拡張機能で **bluetooth** を追加（プロジェクト設定で Bluetooth を有効化、ペアリングは Just Works 側）
-4. ダウンロードして micro:bit に書き込む
+## 配線
+- 直接つなぐ（`USE_MOTION_BASE=0`）：パンの信号 → G22、チルトの信号 → G19、サーボの電源 → 5V、GND → GND
+- Motion Base を使う（`USE_MOTION_BASE=1`）：サーボを Motion Base のサーボ ch1（パン）と ch2（チルト）に挿すだけ
 
 ## スマホ側の起動順
 1. Termux で `python agent.py`（SETUP.md の手順が済んでいる前提）
 2. スマホの Chrome で http://127.0.0.1:8765/ を開く → 顔が出る（`AGENT_PORT` を替えたときは、起動時に表示されるアドレス）
-3. 「首とつなぐ (BLE)」ボタンを押して接続先を選ぶ（A案は `HandAgent-Neck`、B案は micro:bit。接続時に CENTER が送られ、A案は挨拶にうなずく）
+3. 「首とつなぐ (BLE)」ボタンを押して `HandAgent-Neck` を選ぶ（接続時に CENTER が送られ、首は挨拶にうなずく）
 4. 「首テスト」ボタンでうなずけば配線OK。本番は会話に連動（返事のときに NOD など）
 5. 顔をタップすると聞き取りが始まる（録音する耳では、もう一度タップで話し終わり）
 
@@ -97,6 +97,6 @@ Claude API ⇄ agent.py (Termux/Python, スマホ内)
 | `SWAY ON/OFF` | 待機中のゆらぎ（8秒無操作で小さく向きを変える） |
 
 ## ハマりどころ
-- BLE の接続先に出てこない：A案は ATOM の電源とファーム書き込みを確認（シリアルに "neck ready" が出ているか）。B案は MakeCode 側で bluetooth 拡張が有効か、micro:bit のペアリングモード設定を確認
+- BLE の接続先に出てこない：ATOM の電源とファーム書き込みを確認（シリアルに "neck ready" が出ているか）。スマホの位置情報がオフでも出てこない
 - サーボが震える/弱い：電源不足。5V を別系統から取る
 - 顔ページで BLE ボタンが出ない：Chrome で開いているか（Web Bluetooth は Chrome のみ）、URL が 127.0.0.1 かを確認
