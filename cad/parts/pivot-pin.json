@@ -24,7 +24,7 @@
      0.0
     ],
     "diameter": 8.0,
-    "height": 18.0,
+    "height": 18.8,
     "operation": "join",
     "targets": [
      "PivotPin"
@@ -41,7 +41,7 @@
      0.0
     ],
     "diameter": 5.0,
-    "height": 22.5,
+    "height": 23.3,
     "operation": "cut",
     "targets": [
      "PivotPin"

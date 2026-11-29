@@ -121,7 +121,7 @@ def screw_positions():
 def purchased():
     """(名前, グループ, ローカル原点の世界位置, コマンド列)。"""
     bearing = [cylinder('Bearing608', [B.BEARING_X0, 0, 0], D['bearing_d'], D['bearing_w'], 'X'),
-               cylinder('Bearing608', [B.BEARING_X0-1, 0, 0], D['pin_d'], D['bearing_w']+2, 'X', 'cut')]
+               cylinder('Bearing608', [B.BEARING_X0-1, 0, 0], D['bearing_id'], D['bearing_w']+2, 'X', 'cut')]
     items = [
         ('PanServo', 'base', [0, 0, 0], servo('PanServo')),
         ('MotionBase', 'base', [0, 0, 0], [box('MotionBase',
@@ -313,6 +313,9 @@ def probes():
                           [cylinder(name, [x, y, B.DECK_TOP+7], 6, 100)]))
     rows.append(Probe('DriverPan', 'clear', ('PanDeck',),
                       [cylinder('DriverPan', [0, 0, B.PAN_HORN_TOP], 5, B.DECK_TOP+100-B.PAN_HORN_TOP)]))
+    # チルトのホーン中心ネジは、右頬板の工具穴から外側 (+X) へドライバを通して締める
+    rows.append(Probe('DriverTilt', 'clear', ('CheekR',),
+                      [cylinder('DriverTilt', [D['cheek_x_in']+D['horn_cb_depth'], B.AX[1], B.AX[2]], 5, 100, 'X')]))
     for distance in (2, 5, 10, 16, 25):
         name = f'InsertServo{distance}'
         rows.append(Probe(name, 'clear', ('BackBox',), servo(name, True) +

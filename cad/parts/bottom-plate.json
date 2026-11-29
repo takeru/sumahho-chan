@@ -249,9 +249,9 @@
     "corner": [
      5.55,
      -0.8,
-     19.25
+     17.25
     ],
-    "height": 8.0,
+    "height": 10.0,
     "length": 6.4,
     "operation": "cut",
     "targets": [
@@ -266,9 +266,9 @@
     "corner": [
      -22.95,
      -0.8,
-     19.25
+     17.25
     ],
-    "height": 8.0,
+    "height": 10.0,
     "length": 6.4,
     "operation": "cut",
     "targets": [

@@ -50,7 +50,7 @@ TILT_BODY_X0 = TILT_FLANGE_X - SV["flange_from_bottom"]                      # 8
 TILT_BODY_X1 = TILT_BODY_X0 + SV["body_h"]                                   # 30.5 (ボディ上面)
 TILT_ZC = -SV["shaft_offset"]                                                # -5.5 (ボディ中心の Z)
 # 左ピボット: 608 は左頬板の外面側の座に入り、ピン頭が外から内輪を押さえる
-BEARING_X0 = -(D["cheek_x_in"] + D["cheek_t"]) + (D["bearing_seat_depth"] - D["bearing_w"])   # -42.8 (608 の外側面)
+BEARING_X0 = -(D["cheek_x_in"] + D["cheek_t"]) + (D["bearing_seat_depth"] - D["bearing_w"])   # -43.6 (608 の外側面。頬板の外面から 0.6 出る)
 PIN_X0 = BEARING_X0                                  # ピン頭の座面 (= 608 外側面) の世界 X
 BOX_PIVOT_X1 = -D["box_w"] / 2 + D["pivot_len"]      # -25 (ボックス側ピボット穴の奥端)
 SHELL_BOSSES = [(1, 0), (0, 1), (-1, 0), (0, -1)]    # 固定ボスの方向 (軸上の4か所)
@@ -183,8 +183,8 @@ def build_bottom_plate():
                         size=[span[1] - span[0], D["saddle_wall_w"], D["flange_z"] - wall_z], op="join"))
     for s in (1, -1):
         ear_x = SERVO_CX + s * SV["ear_pitch"] / 2
-        cmds.append(box(corner=[ear_x - D["slot_l"] / 2, -D["slot_w"] / 2, D["flange_z"] - 6],
-                        size=[D["slot_l"], D["slot_w"], 8], op="cut"))
+        cmds.append(box(corner=[ear_x - D["slot_l"] / 2, -D["slot_w"] / 2, D["flange_z"] - D["slot_depth"]],
+                        size=[D["slot_l"], D["slot_w"], D["slot_depth"] + 2], op="cut"))   # M2×8 が底付きしない深さ
     for span in D["saddle_walls"]:                                # サーボ線の出口 (どちらの端から出ても通るよう両壁)
         cmds.append(box(corner=[SERVO_CX + span[0] - 0.5, -D["saddle_notch_w"] / 2, wall_z],
                         size=[span[1] - span[0] + 1, D["saddle_notch_w"], D["saddle_notch_h"]], op="cut"))
@@ -256,7 +256,7 @@ def build_cheek(left):
                               CHEEK_DROP + 1 - D["bearing_hole_d"] / 2 + 2], op="cut"))
         mirror_x(cmds)
     else:
-        cmds.append(cyl(base=[-2, 0, 0], d=D["servo_bearing_hole_d"], h=t + 4, axis="X", op="cut"))
+        cmds.append(cyl(base=[-2, 0, 0], d=D["horn_screw_access_d"], h=t + 4, axis="X", op="cut"))  # ホーン中心ネジの工具穴
         cmds.append(cyl(base=[-1, 0, 0], d=D["horn_cb_d"], h=D["horn_cb_depth"] + 1, axis="X", op="cut"))
         for (py, pz) in [(D["horn_pilot_r"], 0), (-D["horn_pilot_r"], 0), (0, D["horn_pilot_r"]), (0, -D["horn_pilot_r"])]:
             cmds.append(cyl(base=[D["horn_cb_depth"] - 0.5, py, pz], d=D["horn_pilot_d"], h=4, axis="X", op="cut"))
@@ -476,6 +476,8 @@ PART_BUILDERS = {
     "pivot-pin": build_pivot_pin,
 }
 
+OBSOLETE_PARTS = ("pan-cradle", "servo-cartridge")    # 以前の設計の部品。名前を挙げたものだけ消す
+
 # 組立位置 (部品のローカル原点を置く世界座標)。group: base=固定 / pan=パンで回る / tilt=チルトでも回る
 PLACEMENTS = {
     "bottom-plate": {"body": "BottomPlate", "group": "base", "at": [0, 0, 0]},
@@ -661,6 +663,12 @@ def write_svg(drv):
 
 def main():
     print("== CAD 生成 ==")
+    for stem in OBSOLETE_PARTS:                             # 廃止した部品の生成物 (.gitignore 済み) を残さない
+        for ext in (".stl", ".sc"):
+            f = os.path.join(ROOT, "cad", "parts", stem + ext)
+            if os.path.exists(f):
+                os.remove(f)
+                print(f"  廃止部品の生成物を削除: cad/parts/{stem}{ext}")
     meta = {}
     for name, builder in PART_BUILDERS.items():
         path = write_part(name, builder(), "cad/parts")

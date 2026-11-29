@@ -85,7 +85,7 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     11.5,
+     12.0,
      9.0,
      -69.0
     ],
@@ -106,7 +106,7 @@
      0.0,
      0.0
     ],
-    "diameter": 12.2,
+    "diameter": 7.0,
     "height": 12.0,
     "operation": "cut",
     "targets": [

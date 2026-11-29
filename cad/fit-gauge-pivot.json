@@ -85,7 +85,7 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -11.5,
+     -12.0,
      9.0,
      -69.0
     ],
@@ -107,7 +107,7 @@
      0.0
     ],
     "diameter": 22.0,
-    "height": 8.2,
+    "height": 7.4,
     "operation": "cut",
     "targets": [
      "Seat1"
@@ -119,12 +119,12 @@
    "params": {
     "axis": "X",
     "base": [
-     -1.8,
+     -2.6,
      0.0,
      0.0
     ],
     "diameter": 17.0,
-    "height": 2.8,
+    "height": 3.6,
     "operation": "cut",
     "targets": [
      "Seat1"
@@ -428,7 +428,7 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -11.5,
+     -12.0,
      9.0,
      -69.0
     ],
@@ -450,7 +450,7 @@
      0.0
     ],
     "diameter": 22.1,
-    "height": 8.2,
+    "height": 7.4,
     "operation": "cut",
     "targets": [
      "Seat2"
@@ -462,12 +462,12 @@
    "params": {
     "axis": "X",
     "base": [
-     -1.8,
+     -2.6,
      0.0,
      0.0
     ],
     "diameter": 17.0,
-    "height": 2.8,
+    "height": 3.6,
     "operation": "cut",
     "targets": [
      "Seat2"
@@ -771,7 +771,7 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -11.5,
+     -12.0,
      9.0,
      -69.0
     ],
@@ -793,7 +793,7 @@
      0.0
     ],
     "diameter": 22.2,
-    "height": 8.2,
+    "height": 7.4,
     "operation": "cut",
     "targets": [
      "Seat3"
@@ -805,12 +805,12 @@
    "params": {
     "axis": "X",
     "base": [
-     -1.8,
+     -2.6,
      0.0,
      0.0
     ],
     "diameter": 17.0,
-    "height": 2.8,
+    "height": 3.6,
     "operation": "cut",
     "targets": [
      "Seat3"
@@ -1114,7 +1114,7 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -11.5,
+     -12.0,
      9.0,
      -69.0
     ],
@@ -1136,7 +1136,7 @@
      0.0
     ],
     "diameter": 22.3,
-    "height": 8.2,
+    "height": 7.4,
     "operation": "cut",
     "targets": [
      "Seat4"
@@ -1148,12 +1148,12 @@
    "params": {
     "axis": "X",
     "base": [
-     -1.8,
+     -2.6,
      0.0,
      0.0
     ],
     "diameter": 17.0,
-    "height": 2.8,
+    "height": 3.6,
     "operation": "cut",
     "targets": [
      "Seat4"
@@ -1457,7 +1457,7 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -11.5,
+     -12.0,
      9.0,
      -69.0
     ],
@@ -1479,7 +1479,7 @@
      0.0
     ],
     "diameter": 22.4,
-    "height": 8.2,
+    "height": 7.4,
     "operation": "cut",
     "targets": [
      "Seat5"
@@ -1491,12 +1491,12 @@
    "params": {
     "axis": "X",
     "base": [
-     -1.8,
+     -2.6,
      0.0,
      0.0
     ],
     "diameter": 17.0,
-    "height": 2.8,
+    "height": 3.6,
     "operation": "cut",
     "targets": [
      "Seat5"
@@ -4880,7 +4880,7 @@
      2.5
     ],
     "diameter": 7.7,
-    "height": 18.0,
+    "height": 18.8,
     "operation": "join",
     "targets": [
      "GaugePin1"
@@ -4896,7 +4896,7 @@
      -1.0
     ],
     "diameter": 5.0,
-    "height": 22.5,
+    "height": 23.3,
     "operation": "cut",
     "targets": [
      "GaugePin1"
@@ -4993,7 +4993,7 @@
      2.5
     ],
     "diameter": 7.8,
-    "height": 18.0,
+    "height": 18.8,
     "operation": "join",
     "targets": [
      "GaugePin2"
@@ -5009,7 +5009,7 @@
      -1.0
     ],
     "diameter": 5.0,
-    "height": 22.5,
+    "height": 23.3,
     "operation": "cut",
     "targets": [
      "GaugePin2"
@@ -5106,7 +5106,7 @@
      2.5
     ],
     "diameter": 7.9,
-    "height": 18.0,
+    "height": 18.8,
     "operation": "join",
     "targets": [
      "GaugePin3"
@@ -5122,7 +5122,7 @@
      -1.0
     ],
     "diameter": 5.0,
-    "height": 22.5,
+    "height": 23.3,
     "operation": "cut",
     "targets": [
      "GaugePin3"
@@ -5219,7 +5219,7 @@
      2.5
     ],
     "diameter": 8.0,
-    "height": 18.0,
+    "height": 18.8,
     "operation": "join",
     "targets": [
      "GaugePin4"
@@ -5235,7 +5235,7 @@
      -1.0
     ],
     "diameter": 5.0,
-    "height": 22.5,
+    "height": 23.3,
     "operation": "cut",
     "targets": [
      "GaugePin4"
@@ -5332,7 +5332,7 @@
      2.5
     ],
     "diameter": 8.1,
-    "height": 18.0,
+    "height": 18.8,
     "operation": "join",
     "targets": [
      "GaugePin5"
@@ -5348,7 +5348,7 @@
      -1.0
     ],
     "diameter": 5.0,
-    "height": 22.5,
+    "height": 23.3,
     "operation": "cut",
     "targets": [
      "GaugePin5"
