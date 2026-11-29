@@ -85,17 +85,26 @@ basic.showIcon(IconNames.Square)
 lastCommandAt = input.runningTime()
 
 basic.forever(function () {
-    // ジェスチャは目標角度の列として処理する(ブロックしない)
+    // ジェスチャは目標角度の列として処理する(ブロックしない)。
+    // 前の目標に着いてから次の目標へ進める (ATOM 版と同じ。MakeCode・実機では未確認)
     if (gesture == 1) { // NOD: 下を向いて戻る x2
         let seq = [115, 90, 115, 90]
-        tiltTarget = seq[gestureStep % seq.length]
-        gestureStep += 1
-        if (gestureStep >= seq.length * 3) gesture = 0
+        if (tiltNow == tiltTarget) {
+            if (gestureStep >= seq.length) gesture = 0
+            else {
+                tiltTarget = seq[gestureStep]
+                gestureStep += 1
+            }
+        }
     } else if (gesture == 2) { // SHAKE: 左右 x2
-        let seq = [65, 115, 65, 90]
-        panTarget = seq[gestureStep % seq.length]
-        gestureStep += 1
-        if (gestureStep >= seq.length * 3) gesture = 0
+        let seq = [65, 115, 65, 115, 90]
+        if (panNow == panTarget) {
+            if (gestureStep >= seq.length) gesture = 0
+            else {
+                panTarget = seq[gestureStep]
+                gestureStep += 1
+            }
+        }
     } else if (swayOn && input.runningTime() - lastCommandAt > 8000) {
         // 8秒以上コマンドが無ければ、たまに小さく向きを変える(ゆらぎ)
         if (Math.randomRange(0, 99) < 3) {
