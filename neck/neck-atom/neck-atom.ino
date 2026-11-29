@@ -1,5 +1,5 @@
 /*
- * Rakuten Hand エージェント用「首」ファームウェア (ATOM Lite + ATOMIC Motion Base)
+ * Rakuten Hand エージェント用「首」ファームウェア (ATOM Lite / ATOM Matrix + ATOMIC Motion Base)
  * BLE 版 (2026-11-18 Wi-Fi/HTTP 版から書き換え)
  *
  * 役割: スマホの顔ページ(face.html)から BLE UART でコマンドを受けて
@@ -23,9 +23,10 @@
  *
  * 前提ライブラリ (ライブラリマネージャから入れる):
  *   - "M5Atomic-Motion" Motion Base (M5AtomicMotion クラス)
+ *   - "Adafruit NeoPixel" 本体の LED
  *   - BLE は ESP32 Arduino コア標準 (追加ライブラリ不要)。
- *   - "M5Atom" は使わない (LED もボタンも使っておらず、0.1.3 は
- *     FastLED 3.10.10 との組み合わせでコンパイルできない)。
+ *   - "M5Atom" は使わない (0.1.3 は FastLED 3.10.10 との組み合わせで
+ *     コンパイルできない。LED は Adafruit NeoPixel で直接光らせる)。
  * コンパイル (リポジトリのルートで):
  *   arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck/neck-atom
  *
@@ -35,11 +36,18 @@
  *
  * 配線: パンサーボ -> Motion Base のサーボch1 / チルトサーボ -> ch2
  *       サーボ電源は Motion Base 側 (電池/USB) から供給される
+ *
+ * LED: サーボをつながなくても首の向きが分かるように、いまの向きを光の点で出す。
+ *   ATOM Matrix (5x5): 横がパン (左端 PAN_MIN 〜 右端 PAN_MAX)、
+ *                      縦がチルト (上端 TILT_MIN 〜 下端 TILT_MAX。USB 端子を下にして見る)
+ *   色: 橙 = スマホとつながっていない / 水色 = つながっている / 黄緑 = うなずき・首振りの最中
+ *   ATOM Lite (1 個): LED_COUNT を 1 にすると、色だけで状態を出す
  */
 
 #include <Arduino.h>
 #include <Wire.h>
 #include <M5AtomicMotion.h>
+#include <Adafruit_NeoPixel.h>
 #include <freertos/message_buffer.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
@@ -48,6 +56,11 @@
 
 M5AtomicMotion atomMotion;
 const uint8_t PAN_CH = 0, TILT_CH = 1;  // 基板の ch1 / ch2 (ライブラリは 0 始まり)
+
+const int LED_PIN = 27;
+const int LED_COUNT = 25;           // ATOM Matrix は 25、ATOM Lite は 1
+const uint8_t LED_BRIGHTNESS = 20;  // Matrix は明るくしすぎると熱で傷む。M5Stack の推奨値 (FastLED で 20) に合わせて抑える
+Adafruit_NeoPixel leds(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
 
 #define SERVICE_UUID "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 #define RX_UUID "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
@@ -76,6 +89,35 @@ String rxBuffer = "";  // loop() だけが触る
 
 int clampPan(int v) { return min(PAN_MAX, max(PAN_MIN, v)); }
 int clampTilt(int v) { return min(TILT_MAX, max(TILT_MIN, v)); }
+
+// いまの向きと状態を LED に出す。変化がなければ何もしない
+void drawNeck() {
+  static int lastPan = -1, lastTilt = -1, lastState = -1;
+  int state = !bleConnected ? 0 : (gesture ? 2 : 1);
+  if (panNow == lastPan && tiltNow == lastTilt && state == lastState) return;
+  lastPan = panNow; lastTilt = tiltNow; lastState = state;
+  const uint8_t COLORS[3][3] = {{255, 90, 0}, {0, 160, 255}, {160, 255, 0}};  // 橙 / 水色 / 黄緑
+  const uint8_t* c = COLORS[state];
+  leds.clear();
+  if (LED_COUNT < 25) {
+    leds.setPixelColor(0, leds.Color(c[0], c[1], c[2]));
+    leds.show();
+    return;
+  }
+  // 点の位置を 0.0〜4.0 で求め、隣り合う LED に明るさを振り分ける (1 マスに満たない動きも見えるように)
+  float x = 4.0f * (panNow - PAN_MIN) / (PAN_MAX - PAN_MIN);
+  float y = 4.0f * (tiltNow - TILT_MIN) / (TILT_MAX - TILT_MIN);
+  int x0 = (int)x, y0 = (int)y;
+  for (int dy = 0; dy <= 1; dy++) {
+    for (int dx = 0; dx <= 1; dx++) {
+      int px = x0 + dx, py = y0 + dy;
+      if (px > 4 || py > 4) continue;
+      float w = (dx ? x - x0 : 1 - (x - x0)) * (dy ? y - y0 : 1 - (y - y0));
+      leds.setPixelColor(py * 5 + px, leds.Color(c[0] * w, c[1] * w, c[2] * w));
+    }
+  }
+  leds.show();
+}
 
 void notifyStatus() {
   if (!bleConnected || txChar == nullptr) return;
@@ -137,6 +179,9 @@ class RxCallbacks : public BLECharacteristicCallbacks {
 
 void setup() {
   Serial.begin(115200);
+  leds.begin();
+  leds.setBrightness(LED_BRIGHTNESS);
+  drawNeck();
   if (!atomMotion.begin(&Wire, M5_ATOMIC_MOTION_I2C_ADDR, 25, 21)) {
     Serial.println("neck: Motion Base が見つからない (I2C 0x38)");
   }
@@ -182,6 +227,7 @@ void loop() {
     rxBuffer = rxBuffer.substring(nl + 1);
     handleCommand(line);
   }
+  drawNeck();
   if (justConnected) {  // 接続の挨拶にうなずく
     justConnected = false;
     gesture = 1; gestureStep = 0;

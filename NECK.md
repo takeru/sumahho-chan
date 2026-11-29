@@ -9,6 +9,9 @@
   - 書き込み：`arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck/neck-atom` でコンパイルし、
     `arduino-cli upload --fqbn esp32:esp32:m5stack_atom -p （シリアルポート） neck/neck-atom` で書き込む。
     シリアル（115200bps）に、接続・切断と受け取ったコマンドが出る
+  - LED：ATOM Matrix では、首のいまの向きを 5×5 の LED の点で表示する（横がパン、縦がチルト、中央が正面。USB 端子を下にして見る）。
+    色は、橙＝スマホとつながっていない／水色＝つながっている／黄緑＝うなずき・首振りの最中。
+    サーボをつながなくても動きを確かめられる（2026-11-29 に実機で向きを確認）。ATOM Lite ではスケッチの `LED_COUNT` を 1 にすると色だけ出る
   - 接続：**BLE UART**（2026-11-18 に Wi-Fi/HTTP から変更）。スマホ側は face.html が
     Web Bluetooth で中継する（Nordic UART Service）。デバイス名は `HandAgent-Neck`
   - Wi-Fi を使わないので SSID/パスワード設定は不要。消費電力も下がる
