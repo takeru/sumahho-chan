@@ -13,6 +13,7 @@ Termux 上で動かす前提。耳と頭脳は環境変数で差し替えられ�
       local     手元の OpenAI 互換サーバ (Ollama など。AGENT_MODEL が必須)
     AGENT_MODEL / AGENT_BRAIN_URL / AGENT_MAX_TOKENS / AGENT_BRAIN_EXTRA(JSON) で上書きできる
   - 喋る: termux-tts-speak (Android標準TTS・日本語)。無い環境では表示だけ
+  - 顔サーバ: AGENT_PORT でポートを変更できる (既定 8765)
 
 使い方:
   export ANTHROPIC_API_KEY=...   # 端末上でだけ入力する。チャットに貼らない
@@ -89,22 +90,9 @@ BROWSER_MODE = False  # main() で耳を決めてから HTTP サーバを起動�
 BROWSER_READY = threading.Event()
 BROWSER_LOCK = threading.Lock()  # 準備の変更と /heard の受付をひとまとまりにする
 
-# (旧 Wi-Fi 版の首への直送先。BLE 版では未設定でよい: 意図キュー経由で
-#  face.html が BLE 転送する)
-NECK_URL = os.environ.get("NECK_URL", "").rstrip("/")
-
 
 def look(cmd: str) -> None:
     """首へのコマンド: PAN/TILT/LOOK/CENTER/NOD/SHAKE/SWAY (NECK.md 参照)"""
-    if NECK_URL:
-        try:
-            req = urllib.request.Request(
-                f"{NECK_URL}/cmd", data=cmd.encode("utf-8"), method="POST"
-            )
-            urllib.request.urlopen(req, timeout=3).close()
-            return
-        except Exception as exc:  # 首に届かなくても会話は止めない
-            print(f"(neck error: {exc})", file=sys.stderr)
     INTENTS.put(cmd)
 
 
@@ -204,6 +192,17 @@ class _Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *_args) -> None:
         pass
+
+
+def face_port(env=os.environ) -> int:
+    """顔サーバのポートを起動前に確かめる。"""
+    try:
+        port = int(env.get("AGENT_PORT", "8765"))
+        if not 0 < port <= 65535:
+            raise ValueError
+    except ValueError:
+        sys.exit("AGENT_PORT は 1〜65535 の正の整数にしてください。")
+    return port
 
 
 def start_face_server(port: int = 8765) -> None:
@@ -493,11 +492,12 @@ def think(cfg: dict, history: list[dict]) -> str:
 
 def main() -> None:
     global BROWSER_MODE
+    port = face_port()
     brain = brain_config()
     listen = ear_config()
     BROWSER_MODE = listen is listen_browser
     history: list[dict] = []
-    start_face_server()
+    start_face_server(port)
     threading.Thread(target=read_stdin, daemon=True).start()
     look("CENTER")
     if BROWSER_MODE:

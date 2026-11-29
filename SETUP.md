@@ -29,7 +29,7 @@ termux-tts-speak "テストです"
 → 声が出ればTTS OK（日本語の声が出ない場合は、設定 → 言語と入力 → テキスト読み上げ で日本語音声を有効化）
 
 ## 3. エージェント本体を入れる
-- agent.py と face.html を端末の同じフォルダに持ってくる（USB転送、または自宅LAN/Tailscale経由のコピー）
+- リポジトリの `agent/` にある agent.py と face.html を、端末の同じフォルダに持ってくる（USB転送、または自宅LAN/Tailscale経由のコピー）
 - APIキーは**端末上でのみ**入力する（チャットやメモに貼らない）：
 ```
 export ANTHROPIC_API_KEY=（自分のキー）
@@ -93,9 +93,21 @@ python agent.py
 - 録音は 30 秒で自動的に止まり、そのまま認識に進む
 
 ### PC で頭脳だけ試す
-Termux が無くても、文字入力・表示だけで会話ループを動かせる。
+Termux が無くても、文字入力・表示だけで会話ループを動かせる（リポジトリのルートで実行）。
 ```
-AGENT_EAR=keyboard AGENT_BRAIN=sakura python agent.py
+AGENT_EAR=keyboard AGENT_BRAIN=sakura python3 agent/agent.py
+```
+- 顔サーバのポート（既定 8765）がほかで使われているときは `AGENT_PORT=18765` のように替える。
+  顔ページのアドレスは、起動時に表示される「顔UI: http://127.0.0.1:…」のものを開く
+
+### API キーなしで経路だけ確かめる
+`tools/fake_brain.py` は、何を言っても同じ返事を返す確認用の頭脳。聞く → 返事 → 首、の流れだけを見たいときに使う。
+```
+python3 tools/fake_brain.py                                   # PC で起動（127.0.0.1:11434）
+adb reverse tcp:11434 tcp:11434                               # スマホの 11434 番を PC につなぐ（USB デバッグが有効なとき）
+# スマホの Termux で（前の手順で export した耳や接続先が残っていても、この経路になるように全部指定する）
+AGENT_EAR=browser AGENT_BRAIN=local AGENT_MODEL=test \
+  AGENT_BRAIN_URL=http://127.0.0.1:11434/v1/chat/completions python agent.py
 ```
 
 ## 5. うまくいかないとき
@@ -108,7 +120,7 @@ AGENT_EAR=keyboard AGENT_BRAIN=sakura python agent.py
 - `AmiVoice エラー +`：音声の形式が合っていない。Android 10 未満では録音が別の形式になり、AmiVoice が受け付けない
 - `AmiVoice エラー -`：APPKEY かエンジン名の誤り
 - 「首とつなぐ」で機器が出ない：位置情報がオフだと探せない。首の電源と、ほかの端末が首につなぎっぱなしでないかも確認
-- 顔をタップしても反応しない：顔のページを agent.py が配っているか（アドレスが `127.0.0.1:8765` か）を確認
+- 顔をタップしても反応しない：顔のページを agent.py が配っているか（起動時に表示された「顔UI」のアドレスか。既定は `127.0.0.1:8765`）を確認
 
 ## 次のフェーズ（別途）
 - 顔UI（単一HTML）＋キオスク常駐、Termux:Boot で起動時オートスタート

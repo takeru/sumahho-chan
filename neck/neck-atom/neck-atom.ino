@@ -12,8 +12,9 @@
  *     → Web Bluetooth → このファーム → Motion Base 経由でサーボ
  *   face.html の「首とつなぐ (BLE)」ボタンで "HandAgent-Neck" を選ぶ。
  *
- * BLE: Nordic UART Service (micro:bit 版と同じ UUID 体系なので
- *      face.html は接続先を替えるだけで使える)
+ * BLE: Nordic UART Service
+ *   (micro:bit の標準の UART は RX と TX の UUID が逆なので、face.html は
+ *    そのままでは micro:bit 版につながらない。NECK.md の B案を参照)
  *   Service : 6e400001-b5a3-f393-e0a9-e50e24dcca9e
  *   RX      : 6e400002-... (スマホ -> 首, Write) コマンド受信
  *   TX      : 6e400003-... (首 -> スマホ, Notify) 状態通知
@@ -25,7 +26,8 @@
  *   - BLE は ESP32 Arduino コア標準 (追加ライブラリ不要)。
  *   - "M5Atom" は使わない (LED もボタンも使っておらず、0.1.3 は
  *     FastLED 3.10.10 との組み合わせでコンパイルできない)。
- * コンパイル: arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck-atom
+ * コンパイル (リポジトリのルートで):
+ *   arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck/neck-atom
  *
  * コマンドは neck-microbit.ts と共通 (改行区切り):
  *   PAN <0-180> / TILT <40-140> / LOOK <pan> <tilt> / CENTER /
