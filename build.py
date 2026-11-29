@@ -329,8 +329,17 @@ def build_back_box():
     ]
     for (sx, sz) in lid_screws():
         cmds.append(cyl(base=[sx, back - 1, sz], d=D["lid_pilot_d"], h=D["lid_pilot_depth"] + 1, axis="Y", op="cut"))  # M3×8 が底付きしない深さ
-    # 仕上げ: 上下の角 (背面を下に印刷すると立つ辺) を丸める
+    # 肉抜きの窓 (前後に貫通)。裏蓋の範囲・充電ケーブルの通路・外周から box_window_frame ずつ離して、
+    # サーボ・ピボット・トンネルのある帯 (裏蓋の範囲) は実体のまま残す。背面を下に印刷すると縦穴になりサポート不要
+    f, front = D["box_window_frame"], BOX_FRONT + D["spacer_t"]
+    _, _, lz0, lz1 = lid_outline()
+    wx, ym = w2 - f, (back + front) / 2
+    windows = [(lz1 + f, D["box_l"] / 2 - f), (-D["box_l"] / 2 + D["charge_ch_depth"] + f, lz0 - f)]
+    for z0, z1 in windows:
+        cmds.append(box(corner=[-wx, back - 1, z0], size=[2 * wx, front - back + 2, z1 - z0], op="cut"))
+    # 仕上げ: 上下の角 (背面を下に印刷すると立つ辺) と窓の角を丸める
     cmds.append(soften("BackBox", [[s * w2, 0, z * D["box_l"] / 2] for s in (1, -1) for z in (1, -1)], D["box_corner_r"]))
+    cmds.append(soften("BackBox", [[s * wx, ym, z] for s in (1, -1) for w in windows for z in w], D["box_window_r"], chain=False))
     return script("BackBox", cmds)
 
 

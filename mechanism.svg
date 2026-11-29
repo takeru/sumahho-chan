@@ -17,7 +17,7 @@
 <text x="129" y="233" fill="#666">掴み 52 (下端から)</text>
 <!-- 上面図 -->
 <circle cx="490" cy="150" r="78" fill="#dfe3e6" stroke="#666"/>
-<circle cx="490" cy="150" r="75" fill="none" stroke="#bbb" stroke-dasharray="3 3"/>
+<circle cx="490" cy="150" r="76" fill="none" stroke="#bbb" stroke-dasharray="3 3"/>
 <rect x="433" y="103" width="113" height="36" fill="#f0d9a0" stroke="#666"/>
 <rect x="465" y="141" width="34" height="18" fill="#d77a7a" stroke="#666"/>
 <circle cx="490" cy="150" r="3" fill="#e2708a"/>
