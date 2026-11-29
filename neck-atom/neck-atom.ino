@@ -20,10 +20,12 @@
  *   ペアリングは Just Works (認証なし)。家庭内の机の上での利用前提。
  *   Wi-Fi を使わないので secrets.h は不要になり、消費電力も下がる。
  *
- * 前提ライブラリ: M5Atom (ライブラリマネージャから "M5Atom" を入れる)
- *   - AtomMotion クラスを使う。ライブラリのバージョンにより
- *     API 名が異なる場合は AtomMotion のサンプルに合わせて直すこと。
+ * 前提ライブラリ (ライブラリマネージャから入れる):
+ *   - "M5Atomic-Motion" Motion Base (M5AtomicMotion クラス)
  *   - BLE は ESP32 Arduino コア標準 (追加ライブラリ不要)。
+ *   - "M5Atom" は使わない (LED もボタンも使っておらず、0.1.3 は
+ *     FastLED 3.10.10 との組み合わせでコンパイルできない)。
+ * コンパイル: arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck-atom
  *
  * コマンドは neck-microbit.ts と共通 (改行区切り):
  *   PAN <0-180> / TILT <40-140> / LOOK <pan> <tilt> / CENTER /
@@ -33,13 +35,17 @@
  *       サーボ電源は Motion Base 側 (電池/USB) から供給される
  */
 
-#include <M5Atom.h>
+#include <Arduino.h>
+#include <Wire.h>
+#include <M5AtomicMotion.h>
+#include <freertos/message_buffer.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <BLE2902.h>
 
-AtomMotion atomMotion;
+M5AtomicMotion atomMotion;
+const uint8_t PAN_CH = 0, TILT_CH = 1;  // 基板の ch1 / ch2 (ライブラリは 0 始まり)
 
 #define SERVICE_UUID "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 #define RX_UUID "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
@@ -59,7 +65,12 @@ unsigned long lastStepAt = 0;
 BLECharacteristic* txChar = nullptr;
 volatile bool bleConnected = false;
 volatile bool justConnected = false;
-String rxBuffer = "";
+// BLE の受信は別タスクで呼ばれるので、loop() へはメッセージバッファで渡す。
+// 1 回の書き込みが 1 メッセージ。満杯のときは書き込み単位で捨てる
+// (途中まで入ったコマンドが次の行とつながらないように)
+const size_t RX_MAX = 64;  // 1 回の書き込みで受ける最大バイト数
+MessageBufferHandle_t rxMsgs = nullptr;
+String rxBuffer = "";  // loop() だけが触る
 
 int clampPan(int v) { return min(PAN_MAX, max(PAN_MIN, v)); }
 int clampTilt(int v) { return min(TILT_MAX, max(TILT_MIN, v)); }
@@ -75,6 +86,7 @@ void handleCommand(String line) {
   line.trim();
   if (line.length() == 0) return;
   lastCommandAt = millis();
+  Serial.println("neck: cmd " + line);
   int sp1 = line.indexOf(' ');
   String cmd = (sp1 < 0) ? line : line.substring(0, sp1);
   String rest = (sp1 < 0) ? "" : line.substring(sp1 + 1);
@@ -104,25 +116,31 @@ class ServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer* server) override {
     bleConnected = true;
     justConnected = true;
+    Serial.println("neck: BLE 接続");
   }
   void onDisconnect(BLEServer* server) override {
     bleConnected = false;
+    Serial.println("neck: BLE 切断");
     BLEDevice::startAdvertising();  // 切れたら再び発見可能にする
   }
 };
 
 class RxCallbacks : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* ch) override {
-    // 受信はバッファに貯めるだけ。行の処理は loop() 側で行う
-    rxBuffer += ch->getValue().c_str();
+    // 受信は貯めるだけ。行の処理は loop() 側で行う
+    auto v = ch->getValue();
+    if (v.length() <= RX_MAX) xMessageBufferSend(rxMsgs, v.c_str(), v.length(), 0);
   }
 };
 
 void setup() {
-  M5.begin(true, false, true);  // Serial有効, I2Cは AtomMotion.Init 側, LED有効
-  atomMotion.Init();
-  atomMotion.SetServoAngle(1, panNow);
-  atomMotion.SetServoAngle(2, tiltNow);
+  Serial.begin(115200);
+  if (!atomMotion.begin(&Wire, M5_ATOMIC_MOTION_I2C_ADDR, 25, 21)) {
+    Serial.println("neck: Motion Base が見つからない (I2C 0x38)");
+  }
+  atomMotion.setServoAngle(PAN_CH, panNow);
+  atomMotion.setServoAngle(TILT_CH, tiltNow);
+  rxMsgs = xMessageBufferCreate(512);
 
   BLEDevice::init(DEVICE_NAME);
   BLEDevice::setMTU(64);  // 1回の書き込みで長めのコマンドも受けられるように
@@ -151,6 +169,11 @@ void setup() {
 
 void loop() {
   // 受信バッファから改行区切りでコマンドを取り出す
+  char buf[RX_MAX];
+  size_t n;
+  while ((n = xMessageBufferReceive(rxMsgs, buf, sizeof(buf), 0)) > 0) {
+    rxBuffer.concat(buf, n);
+  }
   int nl;
   while ((nl = rxBuffer.indexOf('\n')) >= 0) {
     String line = rxBuffer.substring(0, nl);
@@ -166,14 +189,19 @@ void loop() {
   if (now - lastStepAt < 20) return;
   lastStepAt = now;
 
-  if (gesture == 1) {  // NOD
-    const int seq[4] = {115, 90, 115, 90};
-    tiltTarget = seq[gestureStep % 4];
-    if (++gestureStep >= 12) gesture = 0;
-  } else if (gesture == 2) {  // SHAKE
-    const int seq[4] = {65, 115, 65, 90};
-    panTarget = seq[gestureStep % 4];
-    if (++gestureStep >= 12) gesture = 0;
+  // ジェスチャは、前の目標に着いてから次の目標へ進める
+  if (gesture == 1) {  // NOD: 下を向いて戻る x2
+    const int seq[] = {115, 90, 115, 90};
+    if (tiltNow == tiltTarget) {
+      if (gestureStep >= 4) gesture = 0;
+      else tiltTarget = seq[gestureStep++];
+    }
+  } else if (gesture == 2) {  // SHAKE: 左右 x2
+    const int seq[] = {65, 115, 65, 115, 90};
+    if (panNow == panTarget) {
+      if (gestureStep >= 5) gesture = 0;
+      else panTarget = seq[gestureStep++];
+    }
   } else if (swayOn && now - lastCommandAt > 8000) {
     if (random(100) < 3) {
       panTarget = clampPan(90 + (int)random(-25, 26));
@@ -185,6 +213,6 @@ void loop() {
   if (panNow > panTarget) panNow = max(panTarget, panNow - 2);
   if (tiltNow < tiltTarget) tiltNow = min(tiltTarget, tiltNow + 1);
   if (tiltNow > tiltTarget) tiltNow = max(tiltTarget, tiltNow - 1);
-  atomMotion.SetServoAngle(1, (uint8_t)panNow);
-  atomMotion.SetServoAngle(2, (uint8_t)tiltNow);
+  atomMotion.setServoAngle(PAN_CH, (uint8_t)panNow);
+  atomMotion.setServoAngle(TILT_CH, (uint8_t)tiltNow);
 }
