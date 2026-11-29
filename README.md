@@ -44,7 +44,8 @@ PATH にあればそれを使い、別の場所なら環境変数 `SOLIDCRAFT` �
 - `cad/parts/*.json` — 印刷部品 8 点：土台シェル / 底板 / パンデッキ / 頬板 (右・左) / 背面ボックス / 裏蓋 / 中空ピン（生成物）
 - `check_assembly.py` — 部品と購入品のダミーを組立位置に並べ、干渉・隙間・ネジやサーボの通り道・浮いた塊を確認する（MECHANISM.md §8）
 
-STL と `.sc` は `build.py` が `cad/` に出力する（生成物なのでリポジトリには含めていない）。プレビュー画像は:
+STL と `.sc` は `build.py` が `cad/` に出力する（生成物なのでリポジトリには含めていない）。
+組立の座標の STL は `cad/parts/`、印刷の向きに回した STL は `cad/print/` に出る。刷るのは `cad/print/` のほう（MECHANISM.md「印刷の向き」）。プレビュー画像は:
 
 ```sh
 solidcraft-cli snapshot cad/parts/base-shell.json --out base-shell.png --view iso

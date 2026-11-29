@@ -304,6 +304,40 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -27.0,
+     -10.0,
+     22.0
+    ],
+    "height": 32.0,
+    "length": 54.0,
+    "operation": "cut",
+    "targets": [
+     "BackBox"
+    ],
+    "width": 19.25
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -27.0,
+     -10.0,
+     -44.0
+    ],
+    "height": 11.0,
+    "length": 54.0,
+    "operation": "cut",
+    "targets": [
+     "BackBox"
+    ],
+    "width": 19.25
+   }
+  },
+  {
    "command": "solid.fillet",
    "params": {
     "body": "BackBox",
@@ -330,6 +364,56 @@
      ]
     ],
     "radius": 3
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "BackBox",
+    "edges": [
+     [
+      27.0,
+      -0.38,
+      22.0
+     ],
+     [
+      27.0,
+      -0.38,
+      54.0
+     ],
+     [
+      27.0,
+      -0.38,
+      -44.0
+     ],
+     [
+      27.0,
+      -0.38,
+      -33.0
+     ],
+     [
+      -27.0,
+      -0.38,
+      22.0
+     ],
+     [
+      -27.0,
+      -0.38,
+      54.0
+     ],
+     [
+      -27.0,
+      -0.38,
+      -44.0
+     ],
+     [
+      -27.0,
+      -0.38,
+      -33.0
+     ]
+    ],
+    "radius": 3,
+    "tangent_chain": false
    }
   }
  ]

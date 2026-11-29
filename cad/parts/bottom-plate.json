@@ -19,22 +19,6 @@
     "base": [
      46.0,
      0.0,
-     -2.0
-    ],
-    "diameter": 3.4,
-    "height": 8.0,
-    "operation": "cut",
-    "targets": [
-     "BottomPlate"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "base": [
-     46.0,
-     0.0,
      -1.0
     ],
     "diameter": 6.5,
@@ -49,12 +33,12 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     0.0,
      46.0,
-     -2.0
+     0.0,
+     2.7
     ],
     "diameter": 3.4,
-    "height": 8.0,
+    "height": 3.3,
     "operation": "cut",
     "targets": [
      "BottomPlate"
@@ -81,12 +65,12 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -46.0,
      0.0,
-     -2.0
+     46.0,
+     2.7
     ],
     "diameter": 3.4,
-    "height": 8.0,
+    "height": 3.3,
     "operation": "cut",
     "targets": [
      "BottomPlate"
@@ -113,12 +97,12 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     0.0,
      -46.0,
-     -2.0
+     0.0,
+     2.7
     ],
     "diameter": 3.4,
-    "height": 8.0,
+    "height": 3.3,
     "operation": "cut",
     "targets": [
      "BottomPlate"
@@ -135,6 +119,22 @@
     ],
     "diameter": 6.5,
     "height": 3.5,
+    "operation": "cut",
+    "targets": [
+     "BottomPlate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     0.0,
+     -46.0,
+     2.7
+    ],
+    "diameter": 3.4,
+    "height": 3.3,
     "operation": "cut",
     "targets": [
      "BottomPlate"
@@ -249,9 +249,9 @@
     "corner": [
      5.55,
      -0.8,
-     19.25
+     17.25
     ],
-    "height": 8.0,
+    "height": 10.0,
     "length": 6.4,
     "operation": "cut",
     "targets": [
@@ -266,9 +266,9 @@
     "corner": [
      -22.95,
      -0.8,
-     19.25
+     17.25
     ],
-    "height": 8.0,
+    "height": 10.0,
     "length": 6.4,
     "operation": "cut",
     "targets": [
@@ -322,16 +322,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "end": [
-     29.91,
-     39.69
+     30.15,
+     40.01
     ],
     "start": [
-     39.69,
-     29.91
+     40.01,
+     30.15
     ],
     "through": [
-     35.14,
-     35.14
+     35.43,
+     35.43
     ]
    }
   },
@@ -339,16 +339,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "end": [
-     29.01,
-     38.49
+     29.25,
+     38.81
     ],
     "start": [
-     38.49,
-     29.01
+     38.81,
+     29.25
     ],
     "through": [
-     34.08,
-     34.08
+     34.37,
+     34.37
     ]
    }
   },
@@ -357,12 +357,12 @@
    "params": {
     "points": [
      [
-      38.49,
-      29.01
+      38.81,
+      29.25
      ],
      [
-      39.69,
-      29.91
+      40.01,
+      30.15
      ]
     ]
    }
@@ -372,12 +372,12 @@
    "params": {
     "points": [
      [
-      29.01,
-      38.49
+      29.25,
+      38.81
      ],
      [
-      29.91,
-      39.69
+      30.15,
+      40.01
      ]
     ]
    }
@@ -386,16 +386,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "end": [
-     -39.69,
-     29.91
+     -40.01,
+     30.15
     ],
     "start": [
-     -29.91,
-     39.69
+     -30.15,
+     40.01
     ],
     "through": [
-     -35.14,
-     35.14
+     -35.43,
+     35.43
     ]
    }
   },
@@ -403,16 +403,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "end": [
-     -38.49,
-     29.01
+     -38.81,
+     29.25
     ],
     "start": [
-     -29.01,
-     38.49
+     -29.25,
+     38.81
     ],
     "through": [
-     -34.08,
-     34.08
+     -34.37,
+     34.37
     ]
    }
   },
@@ -421,76 +421,12 @@
    "params": {
     "points": [
      [
-      -29.01,
-      38.49
+      -29.25,
+      38.81
      ],
      [
-      -29.91,
-      39.69
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      -38.49,
-      29.01
-     ],
-     [
-      -39.69,
-      29.91
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.three_point",
-   "params": {
-    "end": [
-     -10.33,
-     -48.61
-    ],
-    "start": [
-     -23.33,
-     -43.88
-    ],
-    "through": [
-     -17.0,
-     -46.7
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.three_point",
-   "params": {
-    "end": [
-     -10.02,
-     -47.15
-    ],
-    "start": [
-     -22.63,
-     -42.56
-    ],
-    "through": [
-     -16.49,
-     -45.29
-    ]
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      -22.63,
-      -42.56
-     ],
-     [
-      -23.33,
-      -43.88
+      -30.15,
+      40.01
      ]
     ]
    }
@@ -500,12 +436,12 @@
    "params": {
     "points": [
      [
-      -10.02,
-      -47.15
+      -38.81,
+      29.25
      ],
      [
-      -10.33,
-      -48.61
+      -40.01,
+      30.15
      ]
     ]
    }
@@ -514,16 +450,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "end": [
-     23.33,
-     -43.88
+     -10.42,
+     -49.01
     ],
     "start": [
-     10.33,
-     -48.61
+     -23.52,
+     -44.24
     ],
     "through": [
-     17.0,
-     -46.7
+     -17.14,
+     -47.08
     ]
    }
   },
@@ -531,16 +467,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "end": [
-     22.63,
-     -42.56
+     -10.1,
+     -47.54
     ],
     "start": [
-     10.02,
-     -47.15
+     -22.82,
+     -42.91
     ],
     "through": [
-     16.49,
-     -45.29
+     -16.62,
+     -45.67
     ]
    }
   },
@@ -549,12 +485,12 @@
    "params": {
     "points": [
      [
-      10.02,
-      -47.15
+      -22.82,
+      -42.91
      ],
      [
-      10.33,
-      -48.61
+      -23.52,
+      -44.24
      ]
     ]
    }
@@ -564,12 +500,76 @@
    "params": {
     "points": [
      [
-      22.63,
-      -42.56
+      -10.1,
+      -47.54
      ],
      [
-      23.33,
-      -43.88
+      -10.42,
+      -49.01
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     23.52,
+     -44.24
+    ],
+    "start": [
+     10.42,
+     -49.01
+    ],
+    "through": [
+     17.14,
+     -47.08
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "end": [
+     22.82,
+     -42.91
+    ],
+    "start": [
+     10.1,
+     -47.54
+    ],
+    "through": [
+     16.62,
+     -45.67
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10.1,
+      -47.54
+     ],
+     [
+      10.42,
+      -49.01
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      22.82,
+      -42.91
+     ],
+     [
+      23.52,
+      -44.24
      ]
     ]
    }
@@ -595,23 +595,23 @@
     "distance": 0.5,
     "edges": [
      [
-      35.14,
-      35.14,
+      35.43,
+      35.43,
       7.0
      ],
      [
-      -35.14,
-      35.14,
+      -35.43,
+      35.43,
       7.0
      ],
      [
-      -17.0,
-      -46.7,
+      -17.14,
+      -47.08,
       7.0
      ],
      [
-      17.0,
-      -46.7,
+      17.14,
+      -47.08,
       7.0
      ]
     ]
