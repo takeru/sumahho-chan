@@ -16,6 +16,7 @@ import json
 import math
 import os
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -165,8 +166,11 @@ def build_bottom_plate():
     mb_y0, mb_y1 = D["stack_z"] - MB["w"] / 2, D["stack_z"] + MB["w"] / 2
     cmds = [cyl("BottomPlate", [0, 0, 0], D["plate_d"], D["plate_t"])]
     for ux, uy in SHELL_BOSSES:
-        cmds.append(cyl(base=[ux * br, uy * br, -2], d=D["plate_hole_d"], h=8, op="cut"))
-        cmds.append(cyl(base=[ux * br, uy * br, -1], d=D["plate_cb_d"], h=D["plate_cb_depth"] + 1, op="cut"))   # ネジ頭の座ぐり
+        # ネジ頭の座ぐり。通し穴は座ぐりの天井から 1 層 (plate_cb_membrane) 上で始め、天井を犠牲膜にする
+        # (ベッド側の座ぐりの天井が Ø6.5 の円のブリッジになり、穴のまわりの輪が宙に浮かない)。膜は組立前に突いて抜く
+        hole_z = D["plate_cb_depth"] + D["plate_cb_membrane"]
+        cmds.append(cyl(base=[ux * br, uy * br, -1], d=D["plate_cb_d"], h=D["plate_cb_depth"] + 1, op="cut"))
+        cmds.append(cyl(base=[ux * br, uy * br, hole_z], d=D["plate_hole_d"], h=D["plate_t"] + 2 - hole_z, op="cut"))
     # スタックの位置決め: 後ろレール + 両端リップ (前はサドル壁が受ける)。スタックは底板に直置き
     cmds.append(box(corner=[-D["rail_half_l"], mb_y0 - D["stack_clr"] - D["rail_t"], D["plate_t"]],
                     size=[2 * D["rail_half_l"], D["rail_t"], D["lip_h"]], op="join"))
@@ -476,6 +480,18 @@ PART_BUILDERS = {
     "pivot-pin": build_pivot_pin,
 }
 
+# 印刷の向き: 組立の座標から (回転軸, 角度) だけ回すと、ベッドに置く面が -Z を向く (MECHANISM.md「印刷の向き」)
+PRINT_POSES = {
+    "base-shell": ("X", 180),     # 天面を下 (逆さ)
+    "bottom-plate": None,         # 下面を下
+    "pan-deck": ("X", 180),       # 上面を下
+    "cheek-left": None,           # 足を下 (立てる)
+    "cheek-right": None,
+    "back-box": ("X", 90),        # 背面 (-Y) を下
+    "back-lid": ("X", 90),        # 外側の平面 (-Y) を下、舌が上
+    "pivot-pin": ("Y", -90),      # 頭の外面 (-X) を下、軸が上
+}
+
 OBSOLETE_PARTS = ("pan-cradle", "servo-cartridge")    # 以前の設計の部品。名前を挙げたものだけ消す
 
 # 組立位置 (部品のローカル原点を置く世界座標)。group: base=固定 / pan=パンで回る / tilt=チルトでも回る
@@ -534,6 +550,36 @@ def sc_run(path):
     sc(["run", path, "--out", base + ".stl", "--save", base + ".sc"])
     assert os.path.getsize(base + ".stl") > 84, f"{base}.stl が空"
     return base + ".stl"
+
+
+def write_print_stl(src, dst, pose):
+    """組立の座標の STL を印刷の向きに回し、最下面を Z=0、XY の外形の中心を原点に置いて書き出す。
+    回転は 90° の倍数だけ (三角形の向きが保たれ、丸め誤差も出ない)。ベッドに着く面の面積を返す"""
+    raw = open(src, "rb").read()
+    n = struct.unpack_from("<I", raw, 80)[0]
+    axis, ang = pose or ("Z", 0)
+    assert ang % 90 == 0, f"{dst}: 回転は 90° の倍数だけ"
+    c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][(ang // 90) % 4]
+    i, j = {"X": (1, 2), "Y": (2, 0), "Z": (0, 1)}[axis]      # 右手系で i→j の向きに回す
+    def rot(v):
+        v = list(v)
+        v[i], v[j] = c * v[i] - s * v[j], s * v[i] + c * v[j]
+        return v
+    tris = [[rot(struct.unpack_from("<3f", raw, 84 + k * 50 + 12 * m)) for m in range(4)] for k in range(n)]
+    lo = [min(t[m][a] for t in tris for m in (1, 2, 3)) for a in range(3)]
+    hi = [max(t[m][a] for t in tris for m in (1, 2, 3)) for a in range(3)]
+    off = [-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]]
+    out, bed = bytearray(raw[:84]), 0.0
+    for t in tris:
+        p = [[t[m][a] + off[a] for a in range(3)] for m in (1, 2, 3)]
+        out += struct.pack("<12fH", *t[0], *p[0], *p[1], *p[2], 0)
+        if all(abs(q[2]) < 1e-4 for q in p):
+            u = [p[1][a] - p[0][a] for a in range(3)]
+            w = [p[2][a] - p[0][a] for a in range(3)]
+            bed += abs(u[0] * w[1] - u[1] * w[0]) / 2
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, "wb").write(bytes(out))
+    return bed
 
 
 def derived():
@@ -673,8 +719,10 @@ def main():
     for name, builder in PART_BUILDERS.items():
         path = write_part(name, builder(), "cad/parts")
         meta[name] = sc_eval(path)
-        sc_run(path)
-        print(f"  {name}: vol {meta[name]['vol']} cm³, dims {meta[name]['dims']}")
+        stl = sc_run(path)
+        bed = write_print_stl(stl, os.path.join(ROOT, "cad", "print", name + ".stl"), PRINT_POSES[name])
+        assert bed > 50, f"{name}: 印刷の向きでベッドに着く面が {bed:.1f}mm² しかない (PRINT_POSES を確かめる)"
+        print(f"  {name}: vol {meta[name]['vol']} cm³, dims {meta[name]['dims']}, 印刷の向きの接地 {bed:.0f}mm²")
     gpath = write_part("fit-gauge-servo", build_gauge(), "cad")
     meta["fit-gauge"] = sc_eval(gpath)
     sc_run(gpath)

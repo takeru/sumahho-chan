@@ -93,6 +93,7 @@
   "pivot_len": 8,
   "plate_cb_d": 6.5,
   "plate_cb_depth": 2.5,
+  "plate_cb_membrane": 0.2,
   "plate_d": 106,
   "plate_hole_d": 3.4,
   "plate_t": 4,
