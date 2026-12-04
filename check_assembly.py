@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SolidCraft による組立検査。設計・生成物は変更せず、一時ファイルだけを使う。
+"""SolidCraft による組立検査。正本の設計 cad/sumahho.json に姿勢・probe・検査のコマンドを足して評価する (設計は保存しない)。
 
 python3 check_assembly.py [--selftest]
 run(verbose=True) は失敗メッセージの list[str] を返す。
@@ -28,17 +28,25 @@ D, SV, MB, AT, PH = B.D, B.SV, B.MB, B.AT, B.PH
 OVERLAP_LIMIT = 0.01
 PROBE_LIMIT = 0.0  # probe は、実体の 0.01mm³ 許容を適用せず正の重なりを検出する。
 VOLUME_RTOL = 1e-4
-CLEARANCE_QUERY = 2.0
+CLEARANCE_QUERY = 8.0   # これより離れたペアは「8mm 以上」とだけ分かる
 WORKERS = 4
-PIVOT_FIT = 0.3  # ピボット穴とピンの直径差の上限 (これより緩いと圧入にならない)
+PIVOT_FIT = 0.3  # 左の耳の穴とピンの直径差の上限 (ピンは接着で止める。これより緩いとピンが傾く)
 PRINTED = {p['body']: name for name, p in B.PLACEMENTS.items()}
+# 設計のボディの動き (base=固定 / pan=パンで回る / tilt=チルトでも回る)。ブラウザのフォルダ分けとは関係なく、ここで決める
+MOTION = {p['body']: p['group'] for p in B.PLACEMENTS.values()}
+MOTION.update({'PanServo': 'base', 'MotionBase': 'base', 'AtomLite': 'base', 'PanHorn': 'pan', 'TiltServo': 'pan',
+               'ScrewHead1': 'pan', 'ScrewHead2': 'pan', 'TiltHorn': 'tilt', 'Phone': 'tilt', 'UsbPlug': 'tilt'})
+NOT_ASSEMBLED = {B.GAUGE_BODY}   # 設計にあるが組立には入らないボディ
 
 # 行追加だけで対象ペアと要求隙間を増やせる。0 は「重ならなければ可」。
 GAP_RULES = (
-    (('BackBox', 'BackLid', 'Phone'), ('CheekL', 'CheekR'), 0.3),
+    (('Clip', 'Phone', 'UsbPlug'), ('Neck', 'NeckCover', 'TiltServo'), 1.0),
+    (('PivotPin',), ('Neck', 'TiltServo'), 1.0),
+    (('PivotPin',), ('NeckCover',), 0.1),          # 横蓋の穴の中で回る (直径差 0.4)
+    (('TiltHorn',), ('Neck', 'NeckCover'), 0.5),
     (('PanDeck',), ('BaseShell',), 0.5),
     (('PanDeck', 'PanHorn'), ('PanServo', 'MotionBase', 'AtomLite'), 0.0),
-    (('BackBox', 'BackLid', 'Phone', 'UsbPlug'), ('PanDeck',), 0.5),
+    (('Clip', 'PivotPin', 'TiltHorn', 'Phone', 'UsbPlug'), ('PanDeck', 'ScrewHead1', 'ScrewHead2'), 0.5),
 )
 # 実体の干渉除外は設けない。probe は実体の一覧に入れず、指定相手だけを検査する。
 
@@ -65,106 +73,47 @@ def move(names, **params):
     return command('solid.move', bodies=list(names), **params)
 
 
-def place(name, group, at, pan=0, tilt=0):
-    """回転行列の自前実装はせず、指定された順に SolidCraft へ渡す。"""
-    cmds = []
-    if group == 'tilt':
-        cmds.append(move([name], translate=[at[i] - B.AX[i] for i in range(3)]))
-        if tilt:
-            cmds.append(move([name], axis=[1, 0, 0], origin=[0, 0, 0], angle=-tilt))
-        cmds.append(move([name], translate=list(B.AX)))
-    else:
-        cmds.append(move([name], translate=list(at)))
-    if group != 'base' and pan:
-        cmds.append(move([name], axis=[0, 0, 1], origin=[0, 0, 0], angle=pan))
-    return cmds
+def copy_body(source, name, translate=(0, 0, 0)):
+    """設計のボディを複製して動かす (クリップの組付けやサーボの差し込みの probe)"""
+    return move([source], copy=True, body_name=name, translate=list(translate))
 
 
-def servo(name, tilt=False):
-    """購入サーボのボディ・耳・ボス・軸を一つのボディにまとめる。"""
-    if tilt:
-        x, z = B.TILT_BODY_X0, B.TILT_ZC
-        return [box(name, [x, -SV['body_w']/2, z-SV['body_l']/2],
-                    [SV['body_h'], SV['body_w'], SV['body_l']]),
-                box(name, [B.TILT_FLANGE_X, -SV['body_w']/2, z-SV['flange_l']/2],
-                    [SV['flange_t'], SV['body_w'], SV['flange_l']], 'join'),
-                cylinder(name, [x+SV['body_h'], 0, 0], SV['boss_d'],
-                         SV['boss_top']-SV['body_h'], 'X', 'join'),
-                cylinder(name, [x+SV['boss_top'], 0, 0], SV['shaft_d'],
-                         SV['shaft_tip']-SV['boss_top'], 'X', 'join')]
-    z, x = B.PAN_SERVO_BOTTOM, B.SERVO_CX
-    return [box(name, [x-SV['body_l']/2, -SV['body_w']/2, z],
-                [SV['body_l'], SV['body_w'], SV['body_h']]),
-            box(name, [x-SV['flange_l']/2, -SV['body_w']/2, D['flange_z']],
-                [SV['flange_l'], SV['body_w'], SV['flange_t']], 'join'),
-            cylinder(name, [0, 0, z+SV['body_h']], SV['boss_d'],
-                     SV['boss_top']-SV['body_h'], op='join'),
-            cylinder(name, [0, 0, z+SV['boss_top']], SV['shaft_d'],
-                     SV['shaft_tip']-SV['boss_top'], op='join')]
+def place(name, at):
+    """probe をローカル座標で作り、組立の位置 (パン 0°・チルト 0°) へ動かす"""
+    return [move([name], translate=list(at))]
 
 
-def horn(name, top, disk_d, axis):
-    def pt(v):
-        return [v, 0, 0] if axis == 'X' else [0, 0, v]
-    return [cylinder(name, pt(top-D['horn_h']), 7, D['horn_h'], axis),
-            cylinder(name, pt(top-1.5), disk_d, 1.5, axis, 'join'),
-            cylinder(name, pt(top-D['horn_h']-1), SV['shaft_d'],
-                     D['horn_h']+2, axis, 'cut')]
+def tilt_neck(name):
+    return move([name], axis=[1, 0, 0], origin=[0, 0, 0], angle=-D['neck_ang'])
+
+
+def mount():
+    """スマホを挟んだクリップ: 顎の締め代を 0 にする (設計に保存した印刷の形は締め代 clip_squeeze 込み)"""
+    return [{'command': 'parameters.change', 'params': {'name': 'clip_squeeze', 'expression': '0 mm'}}]
 
 
 def screw_positions():
-    tab_x = D['cheek_x_in'] + D['cheek_t'] + D['tab_hole_out']
-    return [(s*x, B.AX[1]+y) for s in (1, -1)
-            for x, y in ((B.CHEEK_CX, D['toe_hole_y']), (tab_x, D['tab_hole_y']))]
+    """首の足のネジ (世界 X, Y)"""
+    return [(x, B.AX[1]+y) for x, y in B.FOOT_SCREWS]
 
 
-def purchased():
-    """(名前, グループ, ローカル原点の世界位置, コマンド列)。"""
-    bearing = [cylinder('Bearing608', [B.BEARING_X0, 0, 0], D['bearing_d'], D['bearing_w'], 'X'),
-               cylinder('Bearing608', [B.BEARING_X0-1, 0, 0], D['bearing_id'], D['bearing_w']+2, 'X', 'cut')]
-    items = [
-        ('PanServo', 'base', [0, 0, 0], servo('PanServo')),
-        ('MotionBase', 'base', [0, 0, 0], [box('MotionBase',
-            [-MB['l']/2, D['stack_z']-MB['w']/2, D['plate_t']], [MB['l'], MB['w'], MB['h']])]),
-        ('AtomLite', 'base', [0, 0, 0], [box('AtomLite',
-            [AT['x']-AT['l']/2, D['stack_z']-AT['w']/2, D['plate_t']+MB['h']],
-            [AT['l'], AT['w'], AT['h']])]),
-        ('PanHorn', 'pan', [0, 0, 0], horn('PanHorn', B.PAN_HORN_TOP, 2*D['horn_hole_r']+4, 'Z')),
-        ('TiltServo', 'tilt', B.AX, servo('TiltServo', True)),
-        ('TiltHorn', 'pan', B.AX, horn('TiltHorn', D['cheek_x_in']+D['horn_cb_depth'], 20, 'X')),
-        ('Bearing608', 'pan', B.AX, bearing),
-        ('Phone', 'tilt', B.AX, [box('Phone', [-PH['w']/2, D['axis_back']-PH['t']/2, -D['grip']],
-                                   [PH['w'], PH['t'], PH['h']])]),
-        ('UsbPlug', 'tilt', B.AX, [box('UsbPlug', [-6, 9.5, -D['grip']-13], [12, 7, 13]),
-                                  box('UsbPlug', [-6, -9, -D['grip']-13], [12, 25.5, 8], 'join')]),
-    ]
-    for i, (x, y) in enumerate(screw_positions(), 1):
-        name = f'ScrewHead{i}'
-        items.append((name, 'pan', [0, 0, 0], [cylinder(name, [x, y, B.DECK_TOP+4], 6, 3)]))
-    return items
+def scene(pan=0, tilt=0, groups=('base', 'pan', 'tilt'), mounted=True):
+    """姿勢 (チルト → パンの順に回す) と、その姿勢で見るボディの名前"""
+    cmds = mount() if mounted else []
+    tilt_bodies = [b for b, g in MOTION.items() if g == 'tilt']
+    if tilt:
+        cmds.append(move(tilt_bodies, axis=[1, 0, 0], origin=list(B.AX), angle=-tilt))
+    if pan:
+        cmds.append(move([b for b, g in MOTION.items() if g in ('pan', 'tilt')], axis=[0, 0, 1], origin=[0, 0, 0], angle=pan))
+    return cmds, [b for b, g in MOTION.items() if g in groups]
 
 
-def scene(pan=0, tilt=0, groups=('base', 'pan', 'tilt')):
-    cmds, names = [], []
-    for part, builder in B.PART_BUILDERS.items():
-        p = B.PLACEMENTS[part]
-        if p['group'] in groups:
-            cmds.extend(builder()['commands'])
-            cmds.extend(place(p['body'], p['group'], p['at'], pan, tilt))
-            names.append(p['body'])
-    for name, group, at, shapes in purchased():
-        if group in groups:
-            cmds.extend(shapes)
-            cmds.extend(place(name, group, at, pan, tilt))
-            names.append(name)
-    return cmds, names
-
-
-def execute(cmds, directory, key, stl=False):
+def execute(cmds, directory, key, stl=False, design=True):
+    """コマンド列を設計 (design=False なら空の設計) に足して評価する。設計は保存しない"""
     path = Path(directory) / f'{key}.json'
     out = Path(directory) / f'{key}.results.json'
     path.write_text(json.dumps({'commands': cmds}), encoding='utf-8')
-    args = ['run', str(path), '--results', '--json-out', str(out)]
+    args = ['run', str(path), '--results', '--json-out', str(out)] + (['--in', B.DESIGN] if design else [])
     if stl:
         args += ['--out', str(Path(directory) / f'{key}.stl')]
     B.sc(args)
@@ -291,77 +240,132 @@ class Probe:
     targets: tuple
     shapes: list
     minimum: float = PROBE_LIMIT
+    scene: str = 'mounted'     # mounted = スマホを挟んで顎が開いた形 / printed = 設計に保存した印刷の形
 
 
-def renamed(cmds, old, new):
-    cmds = copy.deepcopy(cmds)
-    for c in cmds:
-        p = c['params']
-        if p.get('body_name') == old:
-            p['body_name'] = new
-        if 'targets' in p:
-            p['targets'] = [new if t == old else t for t in p['targets']]
-    return cmds
+def servo_frame(name, shapes):
+    """サーボ座標で作った probe を首の傾きに回し、パン側としてチルト軸へ置く"""
+    return shapes + [tilt_neck(name)] + place(name, B.AX)
 
 
 def probes():
     rows = []
-    driver_targets = tuple(PRINTED) + ('Bearing608', 'TiltServo', 'TiltHorn')
+    # 首の足のネジは、クリップを付ける前に上から締める (クリップの耳とは干渉させない前提で、首まわりだけ見る)
     for i, (x, y) in enumerate(screw_positions(), 1):
-        name = f'DriverCheek{i}'
-        rows.append(Probe(name, 'clear', driver_targets,
-                          [cylinder(name, [x, y, B.DECK_TOP+7], 6, 100)]))
+        name = f'DriverNeck{i}'
+        rows.append(Probe(name, 'clear', ('Neck', 'NeckCover', 'TiltServo', 'PanDeck'),
+                          [cylinder(name, [x, y, B.DECK_TOP+D['foot_t']+3], 6, 100)]))
     rows.append(Probe('DriverPan', 'clear', ('PanDeck',),
                       [cylinder('DriverPan', [0, 0, B.PAN_HORN_TOP], 5, B.DECK_TOP+100-B.PAN_HORN_TOP)]))
-    # チルトのホーン中心ネジは、右頬板の工具穴から外側 (+X) へドライバを通して締める
-    rows.append(Probe('DriverTilt', 'clear', ('CheekR',),
-                      [cylinder('DriverTilt', [D['cheek_x_in']+D['horn_cb_depth'], B.AX[1], B.AX[2]], 5, 100, 'X')]))
-    for distance in (2, 5, 10, 16, 25):
+    # チルトのホーン中心ネジは、右の耳の工具穴から外側 (+X) へドライバを通して締める
+    rows.append(Probe('DriverTilt', 'clear', ('Clip',),
+                      [cylinder('DriverTilt', [B.HORN_TOP_X, B.AX[1], B.AX[2]], 5, 100, 'X')]))
+    # サーボは横蓋を付ける前に左 (-X) から差し込む。差し込みの途中で首本体に当たらない (首の傾きは X 軸まわりなので、-X へずらせばよい)
+    for distance in (2, 5, 10, 16, 25, 35):
         name = f'InsertServo{distance}'
-        rows.append(Probe(name, 'clear', ('BackBox',), servo(name, True) +
-                          [move([name], translate=[0, -distance, 0])] + place(name, 'tilt', B.AX)))
-    ch_y = B.AX[1] + sum(D['channel_y'])/2
-    outer = -(D['cheek_x_in']+D['cheek_t'])
-    end = -B.CHEEK_CX-1+D['groove_len']
+        rows.append(Probe(name, 'clear', ('Neck',), [copy_body('TiltServo', name, [-distance, 0, 0])]))
+    # クリップは、ホーンを右の耳に留めた状態で、ホーンの差し込み代 (horn_h) だけ +X にずらして上から首にかぶせ、
+    # そこから -X へ寄せてホーンを軸に差す。かぶせる途中 (上へ 0/8/16mm) とずらした位置で、首・横蓋・サーボに当たらない。
+    # 付けるのは外したときの形 (印刷の形) のクリップ
+    shift = D['horn_h']
+    for dx, up in ((shift, 0), (shift, 8), (shift, 16), (shift, 30), (shift / 2, 0)):
+        for part, source in (('Clip', 'Clip'), ('Horn', 'TiltHorn')):
+            name = f'{part}Mount{dx:g}_{up}'
+            if part == 'Horn' and dx < shift:
+                continue                                   # 横移動の途中はホーンが軸に掛かり始めているので、クリップだけ見る
+            rows.append(Probe(name, 'clear', ('Neck', 'NeckCover', 'TiltServo'), [copy_body(source, name, [dx, 0, up])],
+                              scene='printed'))
+    # ホーンの腕ネジのドライバ (右の耳の外から。片腕ホーンの腕の穴 2 か所) と、ピン (左の耳の外から差し込む) の通り道を顎などがふさがない
+    arm = math.radians(D['clip_arm_ang'])
+    for i, r in enumerate((D['horn_screw_r1'], D['horn_screw_r2']), 1):
+        py, pz = r * math.cos(arm), r * math.sin(arm)
+        name = f'DriverHornArm{i}'
+        rows.append(Probe(name, 'clear', ('Clip',),
+                          [cylinder(name, [B.EAR_R_X1 + 1.5, py, pz], 4, 100, 'X')] + place(name, B.AX)))
+    rows.append(Probe('PinPath', 'clear', ('Clip',),
+                      [cylinder('PinPath', [-60, 0, 0], D['pin_head_d'] + 0.5, 60 + B.EAR_L_X0 - 0.1, 'X')] + place('PinPath', B.AX)))
+    # サーボ線は軸側 (上) の端面から出る: フランジの穴の上端の空きで U ターン → サーボの底と横蓋の間 (舌の溝) を下る
+    # → 首の溝 (コネクタ 7.6×2.5 が通る) → デッキの穴 → 裏の溝 → シェル天面の穴の内側へ落ちる。線の束は sv_wire_w×sv_wire_t
+    w, t = SV['wire_w'], SV['wire_t']
+    end = B.TILT_ZC + SV['body_l'] / 2                       # 軸側の端面 (サーボ座標の z)
+    back = B.COVER_X1 + 0.2                                  # 戻りの線の外面 (横蓋の内面から 0.2)
+    turn = (B.TILT_BODY_X0 + SV['wire_z'] - (back + t / 2)) / 2 + t / 2   # U ターンの外側の半径
+    rows.append(Probe('WireTurn', 'clear', ('Neck', 'NeckCover', 'TiltServo'), servo_frame('WireTurn', [
+        box('WireTurn', [back, -w / 2, end + 0.1], [B.TILT_BODY_X0 + SV['wire_z'] + t / 2 - back, w, turn])])))
+    rows.append(Probe('WireUnderServo', 'clear', ('Neck', 'NeckCover', 'TiltServo'), servo_frame('WireUnderServo', [
+        box('WireUnderServo', [back, -w / 2, B.TILT_ZC - B.FLANGE_HALF - 0.5],     # 下端は WireNeck の上端と重ねる
+            [t, w, end + 0.1 - (B.TILT_ZC - B.FLANGE_HALF - 0.5)])])))
+    # パンサーボの線: 軸側 (+X) の壁を抜けて出る。サーボは前 (+Y) から横に滑らせて入れるので、線の根元が前まで抜けられる。
+    # 線の中心は、底から 0 の個体と sv_wire_z の個体がある。両方の高さを通す
+    pz = B.PAN_SERVO_BOTTOM - t / 2
+    px = B.SERVO_CX + SV['body_l'] / 2 + 0.1
+    rows.append(Probe('WirePanExit', 'clear', ('BottomPlate',),
+                      [box('WirePanExit', [px, -w / 2, pz], [B.SERVO_CX + D['saddle_walls'][1][1] + 1 - px,
+                                                                 w / 2 + D['saddle_wall_w'] / 2 + 1, SV['wire_z'] + t])]))
+    x0 = B.COVER_X1 + 0.25
+    z_top = B.TILT_ZC - B.FLANGE_HALF
+    rows.append(Probe('WireNeck', 'clear', ('Neck', 'NeckCover'), servo_frame('WireNeck', [
+        box('WireNeck', [x0, -3.8, -B.NECK_LEN + 20], [D['wire_ch_w'] - 0.5, 7.6, z_top + B.NECK_LEN - 20 - 0.5])])))
+    wy = B.AX[1] + B.WIRE_EXIT_Y
     rows.extend([
-        Probe('WireAxis', 'clear', ('BackBox', 'PivotPin', 'Bearing608', 'CheekL'),
-              [cylinder('WireAxis', [outer-4, B.AX[1], B.AX[2]], 3, B.TILT_BODY_X0-2-(outer-4), 'X')]),
-        Probe('WireCheek', 'clear', ('CheekL', 'PivotPin', 'Bearing608'),
-              [box('WireCheek', [outer+0.5, ch_y-1, B.DECK_TOP-1],
-                   [2, 2, B.AX[2]-D['bearing_hole_d']/2-0.5-(B.DECK_TOP-1)])]),
-        Probe('WireDeckHole', 'clear', ('PanDeck', 'CheekL'),
-              [cylinder('WireDeckHole', [-(B.CHEEK_CX+1.7), ch_y, B.DECK_BOTTOM-0.5],
-                        2.4, B.DECK_TOP+1-(B.DECK_BOTTOM-0.5))]),
+        Probe('WireDeckHole', 'clear', ('PanDeck', 'Neck', 'NeckCover'),
+              [box('WireDeckHole', [B.WIRE_X-1.25, wy-3.8, B.DECK_BOTTOM-0.5], [2.5, 7.6, D['deck_t']+D['foot_t']+1])]),
         Probe('WireGroove', 'clear', ('PanDeck',),
-              [box('WireGroove', [-B.CHEEK_CX, ch_y-1, B.DECK_BOTTOM], [end-0.5+B.CHEEK_CX, 2, 2])]),
+              [box('WireGroove', [B.WIRE_X-1, wy, B.DECK_BOTTOM], [2, D['groove_len']-0.5, 2])]),
         Probe('WireDrop', 'clear', ('PanDeck', 'BaseShell'),
-              [cylinder('WireDrop', [end-1.5, ch_y, D['shell_top']-4],
+              [cylinder('WireDrop', [B.WIRE_X, wy+D['groove_len']-1.5, D['shell_top']-4],
                         2.4, B.DECK_BOTTOM+2-(D['shell_top']-4))]),
     ])
-    # サーボ延長線のコネクタ (7.6×2.5) がデッキの穴を通ること、左頬板の溝に中継コネクタ (8×3×30) が収まること
-    rows.extend([
-        Probe('ConnDeckHole', 'clear', ('PanDeck',),
-              [box('ConnDeckHole', [-B.CHEEK_CX-1.25, ch_y-3.8, B.DECK_BOTTOM-1], [2.5, 7.6, D['deck_t']+2])]),
-        Probe('ConnJunction', 'clear', ('CheekL', 'PivotPin', 'Bearing608'),
-              [box('ConnJunction', [outer+0.5, ch_y-4, B.DECK_TOP+10], [3, 8, 30])]),
-    ])
-    phone = next(c for n, _, _, c in purchased() if n == 'Phone')
-    for name, delta in (('PhoneClaw', [0, 3, 0]), ('PhoneRail', [0, 0, -3])):
-        rows.append(Probe(name, 'hit', ('BackBox',), renamed(phone, 'Phone', name) +
-                          [move([name], translate=delta)] + place(name, 'tilt', B.AX)))
-    bearing = next(c for n, _, _, c in purchased() if n == 'Bearing608')
-    rows.append(Probe('BearingLip', 'hit', ('CheekL',), renamed(bearing, 'Bearing608', 'BearingLip') +
-                      [move(['BearingLip'], translate=[2, 0, 0])] + place('BearingLip', 'pan', B.AX)))
-    length = B.BOX_PIVOT_X1+D['box_w']/2
-    # ノーゴーはピン径を基準にする。穴がピン径 + PIVOT_FIT より大きいと、必要な重なり体積に届かず落ちる
-    nogo = D['pin_d']+0.8
-    ring = math.pi/4*(nogo**2-(D['pin_d']+PIVOT_FIT)**2)*length
-    for name, mode, diameter, minimum in (
-            ('PivotNoGo', 'hit', nogo, ring*0.8),
-            ('PivotGo', 'clear', D['pin_d']-0.3, PROBE_LIMIT)):
-        rows.append(Probe(name, mode, ('BackBox',),
-                          [cylinder(name, [-D['box_w']/2, B.AX[1], B.AX[2]], diameter, length, 'X')], minimum))
-    # UsbPlug/BackBox は全チルト姿勢の実体判定で検査済み。
+    # 延長線との中継コネクタ (8×3×30) は首の溝 (長さ約 24) に入らないので、Motion Base の上に左右向きに寝かせる
+    rows.append(Probe('ConnJunction', 'clear', ('PanDeck', 'BaseShell', 'MotionBase', 'AtomLite', 'PanServo', 'PanHorn'),
+                      [box('ConnJunction', [B.WIRE_X, D['stack_z']-4, D['plate_t']+MB['h']+0.1], [30, 8, 3])]))
+    # スマホの保持 (顎が開いた形で): スマホの面の一部を少しずらした小片が、それぞれの受け (前爪・バー・下受け・顎) に当たる。
+    # 小片はその受けの範囲だけに置くので、片側の受けが欠ければその probe が落ちる
+    ph_y0, ph_y1, g = B.PHONE_BACK, B.PHONE_BACK + PH['t'], D['grip']
+    half = PH['w'] / 2
+    for s_, side in ((1, 'R'), (-1, 'L')):
+        def xs(a, b):
+            return [a, b] if s_ > 0 else [-b, -a]
+        for name, (x0, x1), y, z, size in (
+                (f'PhoneClaw{side}', xs(half - D['claw_w'] + 0.5, half - 0.5), ph_y1 + 0.5, 0, (None, 1, 10)),   # 前へ
+                (f'PhoneHook{side}', xs(D['hook_x_in'] + 0.5, half - 0.5), ph_y0 + 1, -g - 1, (None, PH['t'] - 2, 1)),  # 下へ
+                (f'PhoneJaw{side}', xs(half + 0.2, half + 1.2), ph_y0 + 1, 0, (None, PH['t'] - 2, 10))):     # 横へ
+            rows.append(Probe(name, 'hit', ('Clip',),
+                              [box(name, [x0, y, z], [x1 - x0, size[1], size[2]])] + place(name, B.AX)))
+    bar_x = B.EAR_R_X0 - 2                      # 耳の板に当たって合格しないよう、左右の耳の間だけに置く
+    rows.append(Probe('PhoneBar', 'hit', ('Clip',),
+                      [box('PhoneBar', [-bar_x, ph_y0 - 1, D['bar_z0'] + 2], [2 * bar_x, 1, 10])] + place('PhoneBar', B.AX)))
+    # 締め代: 外したときの形 (印刷の形) は、スマホと左右の顎で squeeze ずつ重なる。必要量は設計に保存した締め代から出す
+    contact = 2 * D['clip_squeeze'] * PH['t'] * (D['clip_top'] + D['grip'])
+    rows.append(Probe('ClipFree', 'hit', ('Phone',), [copy_body('Clip', 'ClipFree')], contact * 0.8, scene='printed'))
+    # ホーンが右の耳の座ぐりの底に着いている / 左のピンは横蓋の穴で回る (直径差 0.2 以上)、左の耳の穴は緩くない
+    # 着座の誤差は 0.1 まで: ホーンを 0.1 押すと相手に食い込む (押さない位置で重ならないことは組立の干渉検査が見る)
+    rows.append(Probe('HornSeat', 'hit', ('Clip',), [copy_body('TiltHorn', 'HornSeat', [0.1, 0, 0])]))
+    # パンのホーンの上面がデッキ裏の座ぐりの底に着いている
+    rows.append(Probe('PanHornSeat', 'hit', ('PanDeck',), [copy_body('PanHorn', 'PanHornSeat', [0, 0, 0.1])]))
+    rows.append(Probe('PivotRun', 'clear', ('NeckCover',),
+                      [cylinder('PivotRun', [B.COVER_X0-1, 0, 0], D['pin_d']+0.2, D['cover_hole_depth']+0.5, 'X')] +
+                      place('PivotRun', B.AX)))
+    # ピンの掛かり: 実際のピンの軸が、横蓋の穴の入口から 2.5mm の深さまで入っている (中空なので軸の肉の半径だけを見る)
+    r_out, r_in = (D['pin_d'] - 0.6) / 2, (D['pin_bore_d'] + 0.6) / 2
+    rows.append(Probe('PinEngage', 'hit', ('PivotPin',),
+                      [cylinder('PinEngage', [B.COVER_X0, 0, 0], 2 * r_out, 2.5, 'X'),
+                       cylinder('PinEngage', [B.COVER_X0 - 1, 0, 0], 2 * r_in, 4.5, 'X', 'cut')] + place('PinEngage', B.AX),
+                      math.pi * (r_out ** 2 - r_in ** 2) * 2.5 * 0.999))
+    rows.append(Probe('PinGrip', 'hit', ('Clip',),
+                      [cylinder('PinGrip', [B.EAR_L_X0, 0, 0], D['pin_grip_d']+PIVOT_FIT, D['ear_t'], 'X')] + place('PinGrip', B.AX)))
+    # 肉が残っていること (アプリで形を直接直したときの見張り): 箱の中がすべて部品の材料で埋まっている
+    wall = B.NECK_X1 - B.POCKET_X1 - 0.1                 # 首の右の壁 (サーボポケットの奥と首の右面の間)。ボスのだるま形の長穴を避けた高さで見る
+    slot_low = -(SV['boss_len'] - SV['boss_d']) - (SV['boss_d'] + D['boss_slot_clr']) / 2
+    z0, z1 = B.TILT_ZC - 10.5, slot_low - 0.3
+    v = wall * 10 * (z1 - z0)
+    rows.append(Probe('NeckRightWall', 'hit', ('Neck',), servo_frame('NeckRightWall', [
+        box('NeckRightWall', [B.POCKET_X1 + 0.05, -5, z0], [wall, 10, z1 - z0])]), v * 0.999))
+    bar = B.PHONE_BACK - B.CLIP_Y0 - 0.1                 # クリップの背中のバー (左右の耳の間)
+    v = 20 * bar * (D['clip_top'] - D['bar_z0'] - 2)
+    rows.append(Probe('ClipBarWall', 'hit', ('Clip',), [box('ClipBarWall', [-10, B.CLIP_Y0 + 0.05, D['bar_z0'] + 1],
+                                                           [20, bar, D['clip_top'] - D['bar_z0'] - 2])] + place('ClipBarWall', B.AX),
+                      v * 0.999))
     return rows
 
 
@@ -390,25 +394,29 @@ def assess_probe(probe, result):
 
 
 def probe_job(directory, baseline):
-    cmds, names = scene()
-    rows = probes()
-    for p in rows:
-        cmds.extend(p.shapes)
-    expected = names + [p.name for p in rows]
-    cmds.append(command('inspect.measure', bodies=expected))
-    for p in rows:
-        cmds.append(command('inspect.clearance', bodies=[p.name], against=list(p.targets),
-                            clearance=0, min_volume=PROBE_LIMIT))
-    results = execute(cmds, directory, 'probes')
-    volumes, issues = measurements(results[-len(rows)-1], expected, 'probe シーン')
-    for name in PRINTED:
-        if name in volumes and name in baseline and abs(volumes[name]-baseline[name])/baseline[name] > VOLUME_RTOL:
-            issues.append(Finding('部品体積', name, 'probe 生成で印刷部品の体積が変化'))
-    status = []
-    for p, result in zip(rows, results[-len(rows):]):
-        failures, volume = assess_probe(p, result)
-        issues.extend(failures)
-        status.append((p, failures, volume))
+    issues, status = [], []
+    for kind in ('mounted', 'printed'):
+        cmds, names = scene(mounted=(kind == 'mounted'))
+        rows = [p for p in probes() if p.scene == kind]
+        for p in rows:
+            cmds.extend(p.shapes)
+        expected = names + [p.name for p in rows]
+        cmds.append(command('inspect.measure', bodies=expected))
+        for p in rows:
+            cmds.append(command('inspect.clearance', bodies=[p.name], against=list(p.targets),
+                                clearance=0, min_volume=PROBE_LIMIT))
+        results = execute(cmds, directory, f'probes-{kind}')
+        volumes, found = measurements(results[-len(rows)-1], expected, f'probe シーン ({kind})')
+        issues += found
+        # 印刷部品の体積が probe の生成で変わっていない (mounted は締め代 0 の基準、printed は設計そのままの体積と比べる)
+        ref = baseline if kind == 'mounted' else {n: B.BODIES[n]['volume_mm3'] for n in PRINTED}
+        for name in PRINTED:
+            if name in volumes and name in ref and abs(volumes[name]-ref[name])/ref[name] > VOLUME_RTOL:
+                issues.append(Finding('部品体積', name, f'probe 生成で印刷部品の体積が変化 ({kind})'))
+        for p, result in zip(rows, results[-len(rows):]):
+            failures, volume = assess_probe(p, result)
+            issues.extend(failures)
+            status.append((p, failures, volume))
     return issues, status
 
 
@@ -454,11 +462,34 @@ def check_stl(path, name):
         return [Finding('STL 連結', name, str(exc))], None
 
 
-def standalone(directory, part):
-    cmds = B.PART_BUILDERS[part]()['commands']
-    body = B.PLACEMENTS[part]['body']
-    result = execute(cmds+[command('inspect.measure', bodies=[body])], directory, f'single-{part}')[-1]
-    return measurements(result, [body], f'単体 {part}')
+def baseline_job(directory):
+    """印刷部品の体積の基準 (スマホを挟んだ形、動かす前)"""
+    result = execute(mount() + [command('inspect.measure', bodies=list(PRINTED))], directory, 'baseline')[-1]
+    return measurements(result, list(PRINTED), '単体')
+
+
+def design_rules():
+    """設計の寸法どうしの条件 (以前は生成時の assert)。アプリで直した値もここで見る"""
+    rules = [
+        (0.5 <= B.HUB_H <= 4, f'デッキ裏のホーン座の高さ hub_h={B.HUB_H:.2f} が 0.5〜4 の外 (パンサーボ高さ・pan_gap・horn_top_above_tip)'),
+        (abs(B.EAR_R_X1 + B.EAR_L_X0) < 1e-6, f'左右の耳の外面が対称でない ({B.EAR_L_X0:.3f} / {B.EAR_R_X1:.3f})'),
+        (B.NECK_X1 - B.POCKET_X1 >= 2, f'首の右壁が薄い ({B.NECK_X1 - B.POCKET_X1:.2f}mm < 2)'),
+        (B.PAN_SERVO_BOTTOM - SV['bottom_bump'] - (D['plate_t'] + D['saddle_base_h']) >= 1,
+         '底に出っ張りのあるパンサーボがサドルの台に近い (1mm 未満)'),
+        (B.EAR_R_X1 < D['hook_x_in'] and -B.EAR_L_X0 < D['hook_x_in'], '耳が下受け・顎に重なる'),
+        (math.hypot(B.AX[1] + B.WIRE_EXIT_Y, B.WIRE_X) + D['cable_hole_d'] / 2 <= 45,
+         'デッキの線の穴が摺動パッドの輪 (半径 46〜50) に掛かる'),
+        (D['pin_len'] <= D['ear_t'] + D['cover_gap'] + D['cover_hole_depth'] - 0.3, 'ピンが横蓋の穴の底に当たる'),
+        (D['pin_len'] - D['ear_t'] - D['cover_gap'] >= 2.5, 'ピンが横蓋の穴に 2.5mm 以上掛からない (左の軸が片持ちになる)'),
+        (math.degrees(math.atan2(D['clip_top'], B.CLIP_Y0 + D['ear_r'])) >= 45,
+         '耳の斜めの辺が寝すぎて、逆さ印刷でサポートが要る'),
+    ]
+    issues = [Finding('設計条件', 'params', msg) for ok, msg in rules if not ok]
+    bodies = set(B.BODIES)
+    expected = set(MOTION) | NOT_ASSEMBLED
+    if bodies != expected:
+        issues.append(Finding('設計条件', 'ボディ一覧', f'設計にない={sorted(expected - bodies)}, 動きのグループが未定={sorted(bodies - expected)}'))
+    return issues
 
 
 def run(verbose=True) -> list[str]:
@@ -469,24 +500,33 @@ def run(verbose=True) -> list[str]:
         if verbose:
             print(message, flush=True)
     say('組立検査: 開始 (単位 mm / mm³、実体干渉の許容 0.01mm³)')
-    for name in B.PART_BUILDERS:
-        errors, count = check_stl(Path(B.ROOT)/'cad'/'parts'/f'{name}.stl', name)
-        findings.extend(errors)
-        say(f"STL 連結: {'FAIL' if errors else 'OK'} {name}: 成分数={count if count is not None else '取得不可'}")
+    rules = design_rules()
+    findings.extend(rules)
+    say(f"設計条件: {'FAIL' if rules else 'OK'} ({len(rules)} 件)")
     with tempfile.TemporaryDirectory(prefix='check-assembly-') as directory:
+        # 浮いた塊: 今の設計から書き出した STL で数える (cad/parts は前回の書き出しのままのことがある)
+        try:
+            paths, _ = B.export_stls(dest=str(Path(directory)/'stl'))
+        except Exception as exc:
+            paths = {}
+            findings.append(Finding('検査実行', 'STL 書き出し', str(exc)))
+        for name in B.PART_NAMES:
+            errors, count = check_stl(paths.get(name, Path(directory)/'missing.stl'), name)
+            findings.extend(errors)
+            say(f"STL 連結: {'FAIL' if errors else 'OK'} {name}: 成分数={count if count is not None else '取得不可'}")
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futures = {pool.submit(standalone, directory, p): p for p in B.PART_BUILDERS}
-            for future in as_completed(futures):
-                try:
-                    volumes, errors = future.result()
-                    baseline.update(volumes)
-                    findings.extend(errors)
-                except Exception as exc:
-                    findings.append(Finding('検査実行', futures[future], str(exc)))
+            try:
+                volumes, errors = baseline_job(directory)
+                baseline.update(volumes)
+                findings.extend(errors)
+            except Exception as exc:
+                findings.append(Finding('検査実行', '単体体積', str(exc)))
             say(f"単体体積: {'OK' if len(baseline) == len(PRINTED) else 'FAIL'} {len(baseline)}/{len(PRINTED)} 部品")
             jobs = [(0, a, ('pan', 'tilt')) for a in angles(float(D['tilt_check']), 5)]
             jobs += [(a, 0, ('base', 'pan', 'tilt')) for a in angles(float(D['pan_check']), 10)]
-            say(f'姿勢掃引: チルト {len(angles(float(D["tilt_check"]), 5))} + パン {len(angles(float(D["pan_check"]), 10))} 姿勢、並列数={WORKERS}')
+            jobs += [(sp*float(D['pan_check']), st*float(D['tilt_check']), ('base', 'pan', 'tilt'))
+                     for sp in (1, -1) for st in (1, -1)]
+            say(f'姿勢掃引: チルト {len(angles(float(D["tilt_check"]), 5))} + パン {len(angles(float(D["pan_check"]), 10))} + 両端の組み合わせ 4 姿勢、並列数={WORKERS}')
             futures = {pool.submit(pose_job, directory, i, pan, tilt, groups, baseline): (pan, tilt)
                        for i, (pan, tilt, groups) in enumerate(jobs)}
             probe_future = pool.submit(probe_job, directory, baseline)
@@ -513,12 +553,12 @@ def run(verbose=True) -> list[str]:
                         ((f', 必要≥{p.minimum:.6f}' if p.minimum > 0 else ', 必要>0') if p.mode == 'hit' else ''))
             except Exception as exc:
                 findings.append(Finding('検査実行', 'probe', str(exc)))
-    for kind in ('検査実行', '検査完全性', '実体干渉', '最小隙間', '部品体積'):
+    for kind in ('設計条件', '検査実行', '検査完全性', '実体干渉', '最小隙間', '部品体積'):
         selected = [f for f in findings if f.kind == kind]
         say(f"{kind}: {'FAIL' if selected else 'OK'} ({len(selected)} 件)" +
             (f', 最大相対差={max_relative:.3g} / 許容={VOLUME_RTOL:g}' if kind == '部品体積' else ''))
     for p, (gap, pose) in sorted(gap_minima.items()):
-        say(f"隙間 {'/'.join(p)}: {'≥2.000000' if gap >= CLEARANCE_QUERY else f'{gap:.6f}'}mm [{pose}]")
+        say(f"隙間 {'/'.join(p)}: {f'≥{CLEARANCE_QUERY:.6f}' if gap >= CLEARANCE_QUERY else f'{gap:.6f}'}mm [{pose}]")
     # 同じペアの姿勢違いは最悪値と件数にまとめ、返り値は各姿勢の詳細を保持する。
     grouped = {}
     for f in findings:
@@ -540,33 +580,26 @@ def selftest(verbose=True):
         if not condition:
             failures.append(label)
     with tempfile.TemporaryDirectory(prefix='check-assembly-selftest-') as directory:
-        baseline = {}
-        for part in ('back-box', 'cheek-right'):
-            volumes, errors = standalone(directory, part)
-            baseline.update(volumes)
-            expect(f'{part} 単体測定', not errors)
-        cmds = []
-        names = ['BackBox', 'CheekR']
-        for part in ('back-box', 'cheek-right'):
-            p = B.PLACEMENTS[part]
-            cmds += B.PART_BUILDERS[part]()['commands'] + place(p['body'], p['group'], p['at'])
+        names = ['Neck', 'Clip']
         def checks():
             return [command('inspect.measure', bodies=names), command('inspect.interference', bodies=names),
                     command('inspect.clearance', bodies=names, clearance=2.0)]
-        cmds += checks() + [move(['BackBox'], translate=[2, 0, 0])] + checks()
+        cmds = mount() + checks() + [move(['Clip'], translate=[-2.5, 0, 0])] + checks()
         result = execute(cmds, directory, 'shift')
         clean = result[-7:-4]
         broken = result[-3:]
+        baseline, errors = measurements(clean[0], names, '自己テスト 基準')
+        expect('首とクリップの単体測定', not errors)
         ok, _, _ = assess_pose(*clean, names, baseline, '自己テスト 正常')
-        bad, _, _ = assess_pose(*broken, names, baseline, '自己テスト +X2mm')
+        bad, _, _ = assess_pose(*broken, names, baseline, '自己テスト -X2.5mm')
         expect('正常配置は干渉・隙間・体積 OK', not ok)
-        expect('BackBox +X2mm と CheekR の干渉を検出',
-               any(f.kind == '実体干渉' and f.key == 'BackBox/CheekR' for f in bad))
+        expect('Clip -X2.5mm と Neck の干渉を検出',
+               any(f.kind == '実体干渉' and f.key == 'Clip/Neck' for f in bad))
         altered = copy.deepcopy(clean)
         altered[0]['bodies'][0]['volume_mm3'] *= 0.99
         expect('組立時の 1% の削り込みを検出',
                any(f.kind == '部品体積' for f in assess_pose(*altered, names, baseline, '体積破損')[0]))
-        for field, value in (('unchecked', [{'a': 'BackBox', 'b': 'CheekR', 'reason': 'test'}]),
+        for field, value in (('unchecked', [{'a': 'Clip', 'b': 'Neck', 'reason': 'test'}]),
                              ('budget_exceeded', True), ('truncated', True)):
             altered = copy.deepcopy(clean)
             altered[1][field] = value
@@ -578,7 +611,7 @@ def selftest(verbose=True):
                any(f.kind == '検査完全性' for f in assess_pose(*altered, names, baseline, '欠落')[0]))
         cmds = [box('PanDeck', [0, 0, 0], [1, 1, 1]), box('BaseShell', [1.25, 0, 0], [1, 1, 1])]
         result = execute(cmds + [command('inspect.measure'), command('inspect.interference'),
-                                command('inspect.clearance', clearance=2.0)], directory, 'gap')
+                                command('inspect.clearance', clearance=2.0)], directory, 'gap', design=False)
         ref, _ = measurements(result[-3], ['PanDeck', 'BaseShell'], '')
         expect('0.25mm の隙間を 0.5mm 要求で検出', any(f.kind == '最小隙間' for f in
                assess_pose(*result[-3:], ['PanDeck', 'BaseShell'], ref, '隙間破損')[0]))
@@ -589,7 +622,7 @@ def selftest(verbose=True):
         probe.mode = 'clear'
         result = execute(cmds + [move(['BaseShell'], translate=[-0.5, 0, 0]),
                                 command('inspect.clearance', bodies=['PanDeck'], against=['BaseShell'],
-                                        min_volume=PROBE_LIMIT)], directory, 'probe')[-1]
+                                        min_volume=PROBE_LIMIT)], directory, 'probe', design=False)[-1]
         expect('clear probe の重なりを検出', bool(assess_probe(probe, result)[0]))
         probe.mode, probe.minimum = 'hit', 0.2
         expect('hit probe の支えを確認', not assess_probe(probe, result)[0])
@@ -598,7 +631,7 @@ def selftest(verbose=True):
         for label, shapes, expected in (
                 ('connected', [box('Test', [0, 0, 0], [2, 2, 2])], 1),
                 ('detached', [box('Test', [0, 0, 0], [2, 2, 2]), box('Test', [5, 5, 5], [1, 1, 1], 'join')], 2)):
-            execute(shapes, directory, label, stl=True)
+            execute(shapes, directory, label, stl=True, design=False)
             errors, count = check_stl(Path(directory)/f'{label}.stl', label)
             expect(f'STL {label}: 成分数={expected}', count == expected and bool(errors) == (expected != 1))
         # 頂点だけの共有を辺共有と取り違えない (STL 処理の例外範囲で作る fixture)。
