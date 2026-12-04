@@ -1871,15 +1871,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole1"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -1888,15 +1888,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole1"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -1913,7 +1913,7 @@
     "targets": [
      "PivotHole1"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -1991,7 +1991,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -2008,7 +2008,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -2404,15 +2404,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole2"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -2421,15 +2421,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole2"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -2446,7 +2446,7 @@
     "targets": [
      "PivotHole2"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -2524,7 +2524,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -2541,7 +2541,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -2937,15 +2937,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole3"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -2954,15 +2954,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole3"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -2979,7 +2979,7 @@
     "targets": [
      "PivotHole3"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -3057,7 +3057,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -3074,7 +3074,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -3470,15 +3470,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole4"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -3487,15 +3487,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole4"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -3512,7 +3512,7 @@
     "targets": [
      "PivotHole4"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -3590,7 +3590,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -3607,7 +3607,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -4003,15 +4003,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole5"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -4020,15 +4020,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole5"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -4045,7 +4045,7 @@
     "targets": [
      "PivotHole5"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -4123,7 +4123,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -4140,7 +4140,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -4536,15 +4536,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole6"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -4553,15 +4553,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole6"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -4578,7 +4578,7 @@
     "targets": [
      "PivotHole6"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -4656,7 +4656,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -4673,7 +4673,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -5069,15 +5069,15 @@
     "corner": [
      6.0,
      -10.0,
-     -16.95
+     -16.9
     ],
-    "height": 22.9,
+    "height": 22.8,
     "length": 24.7,
     "operation": "cut",
     "targets": [
      "PivotHole7"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -5086,15 +5086,15 @@
     "corner": [
      6.0,
      -10.0,
-     -19.95
+     -19.9
     ],
-    "height": 28.9,
+    "height": 28.8,
     "length": 4.0,
     "operation": "cut",
     "targets": [
      "PivotHole7"
     ],
-    "width": 16.3
+    "width": 16.2
    }
   },
   {
@@ -5111,7 +5111,7 @@
     "targets": [
      "PivotHole7"
     ],
-    "width": 16.5
+    "width": 16.4
    }
   },
   {
@@ -5189,7 +5189,7 @@
     "base": [
      15.0,
      -10.0,
-     10.95
+     10.9
     ],
     "diameter": 2.6,
     "height": 9.0,
@@ -5206,7 +5206,7 @@
     "base": [
      15.0,
      -10.0,
-     -21.95
+     -21.9
     ],
     "diameter": 2.6,
     "height": 9.0,
