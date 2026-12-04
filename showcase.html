@@ -77,7 +77,7 @@
     </div>
     <div class="row">
       <label>チルト（上下）<span id="tiltVal">0°</span></label>
-      <input type="range" id="tilt" min="-45" max="45" value="0" step="1">
+      <input type="range" id="tilt" min="-30" max="30" value="0" step="1">
     </div>
     <div class="row">
       <button class="act" id="btnCenter">CENTER</button>
@@ -86,20 +86,21 @@
       <button class="act sub" id="btnSway">ゆらぎ ON/OFF</button>
     </div>
     <div id="readout">読み込み中…</div>
-    <div class="note">角度はファームと同じ「少しずつ寄せる」動きで再現。寸法は MECHANISM.md と CAD の実寸ベース。ケーブル：黒 = スマホ充電（L字アダプタから背面へ、パンは背面のU字ループ）、オレンジ破線 = チルトサーボ線（中空ピンを通り、左頬板の外面の溝を下りる配線を透かして表示）。</div>
+    <div class="note">角度はファームと同じ「少しずつ寄せる」動きで再現。寸法は MECHANISM.md と CAD の実寸ベース。ケーブル：黒 = スマホ充電（横向きの L 字アダプタから右へ出し、後ろへ垂らす）、オレンジ破線 = チルトサーボ線（首の左面の溝を下り、デッキの穴から土台へ。隠れる配線を透かして表示）。</div>
   </div>
 </div>
 
+<script src="viewer-mesh.js"></script>
+<script src="viewer3d.js"></script>
 <script>
 "use strict";
-/* === GENERATED FROM params.json (build.py) — 手で編集しない === */
-const P = {"_about": "スマッホチャンの寸法の正本。ここを直して build.py を実行すると、CAD (SolidCraft JSON)・シミュレーター・showcase の部品表・MECHANISM.md の主要寸法表・mechanism.svg が全部追随する。単位は mm / g / kg·cm。", "atom": {"_name": "ATOM Lite", "h": 9.5, "l": 24, "w": 24, "x": -25.7}, "design": {"arm_t": 2.5, "arm_top": 48, "axis_back": 13, "axis_h": 116, "base_d": 104, "bearing_d": 22, "bearing_hole_d": 22.2, "bearing_id": 8, "bearing_lip_d": 17, "bearing_seat_depth": 6.4, "bearing_w": 7, "boss_d": 9, "boss_pilot_d": 2.6, "boss_r": 15, "boss_slot_clr": 0.4, "boss_web_w": 9, "box_back": 9, "box_corner_r": 3, "box_l": 120, "box_t": 15.5, "box_w": 66, "box_window_frame": 6, "box_window_r": 3, "cable_hole_d": 9, "cg_along": 9.1, "cg_perp": 9.0, "channel_depth": 4, "channel_y": [-2.5, 6.5], "charge_ch_depth": 10, "charge_ch_w": 14, "cheek_clr": 0.5, "cheek_hole_d": 3.4, "cheek_pilot_d": 2.6, "cheek_t": 8, "cheek_top_front_r": 12, "cheek_x_in": 35, "cheek_y_back": -15, "cheek_y_front": 20, "claw_t": 1.5, "claw_w": 2.5, "deck_t": 7, "flange_slot_clr": 0.3, "flange_z": 25.25, "foot_ext": 4, "grip": 52, "groove_depth": 2.5, "groove_len": 27, "groove_w": 5, "holder_mass_g": 64, "horn_access_d": 5.5, "horn_cb_d": 21, "horn_cb_depth": 3.5, "horn_h": 4.0, "horn_hole_d": 1.7, "horn_hole_r": 10, "horn_pilot_d": 1.7, "horn_pilot_r": 8, "horn_screw_access_d": 7, "horn_top_above_tip": 1.0, "hub_d": 30, "ledge_h": 5, "lid_hole_d": 3.4, "lid_margin": 5, "lid_pilot_d": 2.6, "lid_pilot_depth": 8, "lid_screw_off": 5, "lid_screw_x": 15, "lid_t": 2, "lip_h": 3.5, "lip_inset": 4, "lip_t": 2.5, "pan_check": 80, "pan_gap": 1.0, "pan_stop": 85, "phone_clr_front": 0.3, "pin_bore_d": 5, "pin_d": 8, "pin_head_d": 12, "pin_head_t": 2.5, "pin_len": 18.8, "pivot_hole_d": 8.0, "pivot_len": 8, "plate_cb_d": 6.5, "plate_cb_depth": 2.5, "plate_cb_membrane": 0.2, "plate_d": 106, "plate_hole_d": 3.4, "plate_t": 4, "plug_notch_w": 14, "pocket_l": 22.8, "pocket_top_clr": 0.2, "pocket_w": 12.4, "rail_half_l": 25, "rail_t": 2.1, "recess_clr": 0.8, "ring_clr": 0.3, "ring_h": 3, "ring_t": 1.5, "ring_tab_span": 16, "ring_tabs": [45, 135, 250, 290], "saddle_base_h": 2, "saddle_base_l": 39, "saddle_base_w": 13, "saddle_notch_h": 8, "saddle_notch_w": 6, "saddle_wall_w": 13, "saddle_walls": [[-18.4, -11.8], [11.9, 18.1]], "servo_ch_h": 10, "servo_wire_relief": 3.0, "servo_wire_space": 2.0, "shell_boss_r": 46, "shell_slot_w": 14, "shell_top": 40, "shell_top_hole_d": 78, "shell_wall": 1.6, "slot_depth": 8, "slot_h": 8, "slot_l": 6.4, "slot_w": 1.6, "slot_x": 16, "slot_z": 24, "spacer_t": 1.75, "stack_clr": 0.2, "stack_z": -19.1, "tab_hole_out": 4, "tab_hole_y": 9, "tab_w": 7, "tab_y_back": 1, "tilt_check": 50, "toe_hole_y": 24, "toe_len": 8, "usb_fb_center": -19, "usb_h": 12, "usb_w": 14, "usb_z": 23.5}, "gauge": {"_name": "フィットゲージ (サーボポケットの内寸の確認用)。2026-11-19 版は 22.4×12.0 / 22.6×12.2 / 22.8×12.4 で、実サーボでは 22.8×12.4 がちょうどよかった (+0.2 側はきつい)。今の版は採用値 pocket_l×pocket_w のまわりを offsets だけ振る", "centers": [19, 52, 85], "l": 104, "offsets": [-0.2, 0, 0.2], "t": 6, "w": 34}, "gauge_pivot": {"_name": "フィットゲージ (左ピボット: ピン外径 / 背面ボックスのピボット穴 / 左頬板の 608 座)。試験片は実部品から切り出し、実部品と同じ印刷向きで並べる", "bearing_hole_d": [22.0, 22.1, 22.2, 22.3, 22.4], "engrave": 0.6, "gap": 6, "pin_d": [7.7, 7.8, 7.9, 8.0, 8.1], "pivot_half_z": 12, "pivot_hole_d": [7.6, 7.7, 7.8, 7.9, 8.0, 8.1, 8.2], "pivot_inner": 6, "row_gap": 8, "seat_below": 22, "tag_t": 2, "tag_w": 10, "text_h": 3.5}, "motion_base": {"_name": "ATOMIC Motion Base v1.2", "h": 20.7, "l": 75.4, "w": 24.0}, "phone": {"_name": "Rakuten Hand (P710)", "h": 138, "mass_g": 134, "t": 9.5, "w": 63}, "servo": {"_note": "SG90 / MG90S 実測 (cad/servo のモデルより)。shaft_offset はモデル間で +3.7〜+5.5 と食い違うので実物で要確認", "body_h": 22.5, "body_l": 22.5, "body_w": 12.2, "boss_d": 11.6, "boss_top": 26.5, "ear_pitch": 28.5, "flange_from_bottom": 15.75, "flange_l": 32.2, "flange_t": 2.0, "shaft_d": 4.8, "shaft_offset": 5.5, "shaft_tip": 29.5, "torque_mg90s": 2.2, "torque_sg90": 1.8}};
-const PART_META = {"base-shell": {"vol": 33.3, "dims": "104×104×36", "vol_mm3": 33332}, "bottom-plate": {"vol": 39.1, "dims": "106×106×25.25", "vol_mm3": 39137}, "pan-deck": {"vol": 58.9, "dims": "104×104×8", "vol_mm3": 58880}, "cheek-left": {"vol": 18.8, "dims": "19×43×83", "vol_mm3": 18798}, "cheek-right": {"vol": 22.3, "dims": "19×43×83", "vol_mm3": 22310}, "back-box": {"vol": 91.1, "dims": "69×28.55×120", "vol_mm3": 91080}, "back-lid": {"vol": 3.9, "dims": "30×4.8×43", "vol_mm3": 3911}, "pivot-pin": {"vol": 0.8, "dims": "21.3×12×12", "vol_mm3": 810}, "fit-gauge": {"vol": 16.1, "dims": "104×34×6", "vol_mm3": 16127}, "fit-gauge-pivot": {"vol": 82.5, "dims": "144.5×106×37", "vol_mm3": 82535}};
-const DERIVED = {"deck_top": 48.0, "deck_bottom": 41.0, "hub_h": 1.0, "cheek_depth": 35, "total_height": 202, "moving_mass_g": 198, "phone_bottom_clearance": 16.0, "phone_bottom_clearance_min": 13.1, "phone_low_angle": 18.8, "phone_side_clr": 0.5, "gap_flange_mm": 1.0, "gap_corner_mm": 1.5, "gap_top_mm": 4.2, "torque45": 0.25};
+/* === GENERATED FROM cad/sumahho.json (build.py) — 手で編集しない === */
+const P = {"design": {"axis_back": 20.75, "axis_h": 92, "bar_t": 3.5, "bar_z0": 16, "base_d": 104, "boss_d": 9, "boss_pilot_d": 2.6, "boss_r": 15, "boss_slot_clr": 0.4, "boss_web_w": 9, "cable_hole_d": 9, "claw_t": 1.5, "claw_w": 2.5, "clip_edge_r": 1.5, "clip_squeeze": 0.3, "clip_top": 40, "cover_gap": 4.5, "cover_hole_d": 8.4, "cover_hole_depth": 3.5, "cover_pilot_d": 1.6, "cover_pilot_depth": 8, "cover_screw_d": 2.4, "cover_t": 4, "deck_t": 7, "ear_pin_hole_d": 8.2, "ear_r": 12, "ear_t": 6, "flange_z": 26.1, "foot_corner_r": 10, "foot_edge_r": 1.5, "foot_front_margin": 6, "foot_margin": 3, "foot_t": 4, "foot_wing": 8, "grip": 16, "groove_depth": 2.5, "groove_len": 27, "groove_w": 5, "holder_extra_g": 2, "hook_t": 2, "hook_x_in": 25.5, "horn_access_d": 5.5, "horn_cb_depth": 3.5, "horn_h": 3.6, "horn_hole_d": 1.7, "horn_screw_access_d": 7, "horn_screw_hole_d": 2.3, "horn_top_above_tip": 1.9, "housing_end_wall": 1.5, "hub_d": 36, "jaw_t": 2.5, "lip_h": 3.5, "lip_inset": 4, "lip_t": 2.5, "neck_ang": 20, "neck_edge_r": 1.2, "neck_half_t": 7.8, "neck_hole_d": 3.4, "neck_pilot_d": 2.6, "neck_root_r": 2, "neck_top_r": 4, "pan_check": 80, "pan_gap": 1, "pan_stop": 85, "claw_clr": 0.3, "pin_bore_d": 5, "pin_d": 8, "pin_head_d": 12, "pin_head_t": 2.5, "pin_len": 13.5, "plate_cb_d": 6.5, "plate_cb_depth": 2.5, "plate_cb_membrane": 0.2, "plate_d": 106, "plate_hole_d": 3.4, "plate_t": 4, "plug_side_len": 20, "pocket_l": 23, "pocket_top_clr": 0.5, "pocket_w": 12.6, "print_fill": 0.8, "rail_half_l": 25, "rail_t": 2.1, "recess_clr": 0.8, "right_wall_gap": 2, "ring_clr": 0.3, "ring_h": 3, "ring_t": 1.5, "ring_tab_span": 16, "saddle_base_h": 2, "saddle_base_l": 39, "saddle_base_w": 13, "saddle_wall_w": 13, "servo_wire_space": 2, "shell_boss_r": 46, "shell_slot_w": 14, "shell_top": 40, "shell_top_hole_d": 78, "shell_wall": 1.6, "slot_depth": 8, "slot_h": 8, "slot_l": 6.4, "slot_w": 1.6, "slot_x": 16, "slot_z": 24, "stack_clr": 0.2, "stack_z": -19.1, "tilt_check": 30, "usb_fb_center": -19, "usb_h": 12, "usb_w": 14, "usb_z": 23.5, "wire_ch_h": 8.5, "wire_ch_w": 3.5, "deck_bottom": 41, "deck_top": 48, "servo_cx": -5.5, "pan_servo_bottom": 10.6, "pan_shaft_tip": 40.1, "pan_horn_top": 42, "hub_h": 1, "axis_fb": -20.75, "deck_z": -44, "tilt_body_x0": -8.7, "tilt_body_x1": 13.3, "tilt_flange_x": 6.8, "tilt_zc": -5.5, "horn_top_x": 22.7, "ear_r_x0": 19.2, "ear_r_x1": 25.2, "cover_x1": -10.7, "cover_x0": -14.7, "ear_l_x1": -19.2, "ear_l_x0": -25.2, "neck_x1": 17.2, "pocket_x1": 13.8, "flange_half": 16.45, "neck_top": 12.45, "neck_len": 86.823821989, "jaw_in": 31.2, "jaw_out": 33.7, "clip_y0": 12.5, "clip_y1": 27.3, "clip_z0": -18, "foot_y0": -27.315276933, "foot_y1": -0.258222745, "foot_x0": -22.7, "foot_x1": 25.2, "wire_x": -8.95, "wire_exit_y": -16.014690308, "wire_clr": 0.5, "horn_top_from_bottom": 31.4, "horn_hub_d": 6.8, "pan_seat_h": 1, "horn_arm_len": 14.1, "horn_arm_root_w": 5, "horn_arm_tip_w": 4, "horn_arm_t": 1.4, "horn_pocket_clr": 0.4, "horn_screw_r1": 6, "horn_screw_r2": 12, "clip_arm_ang": 60, "horn_pocket_depth": 2, "pin_grip_d": 8.2, "cover_screws": [[-30, 5.6], [-30, -5.6]], "ring_tabs": [45, 135, 250, 290], "saddle_walls": [[-18.4, -11.8], [11.9, 18.1]]}, "phone": {"h": 138, "mass_g": 134, "t": 9.5, "w": 63, "back": 16, "front": 25.5}, "servo": {"body_h": 22, "body_l": 22.5, "body_w": 12.2, "boss_d": 11.7, "boss_top": 26.7, "ear_pitch": 28.5, "flange_from_bottom": 15.5, "flange_l": 32.1, "flange_t": 2.5, "shaft_d": 4.7, "shaft_offset": 5.5, "shaft_tip": 29.5, "torque_mg90s": 2.2, "torque_sg90": 1.8, "boss_len": 14.2, "wire_z": 5, "wire_w": 3.6, "wire_t": 1.1, "bottom_bump": 1}, "motion_base": {"h": 20.7, "l": 75.4, "w": 24}, "atom": {"h": 9.5, "l": 24, "w": 24, "x": -25.7}, "gauge": {"l": 104, "t": 6, "w": 34, "centers": [19, 52, 85], "offsets": [-0.2, 0, 0.2]}};
+const PART_META = {"base-shell": {"vol": 33.3, "dims": "104×104×36", "vol_mm3": 33332, "com": [0.32, 0.44, 24.42]}, "bottom-plate": {"vol": 39.3, "dims": "106×106×26.1", "vol_mm3": 39312, "com": [-0.77, -0.5, 3.15]}, "pan-deck": {"vol": 59.1, "dims": "104×104×8", "vol_mm3": 59059, "com": [0.09, 0.42, 3.45]}, "neck": {"vol": 17.5, "dims": "47.9×37.78×57.24", "vol_mm3": 17486, "com": [4.15, -9.36, -26.36]}, "neck-cover": {"vol": 3.4, "dims": "5.8×33.32×53.24", "vol_mm3": 3375, "com": [-12.4, -5.34, -14.29]}, "clip": {"vol": 18.8, "dims": "67.4×39.3×58", "vol_mm3": 18752, "com": [-0.2, 11.05, 13.95]}, "pivot-pin": {"vol": 0.7, "dims": "16×12×12", "vol_mm3": 661, "com": [3.84, 0.0, 0.0]}, "fit-gauge": {"vol": 16.0, "dims": "104×34×6", "vol_mm3": 15999, "com": [51.82, 17.0, 3.0]}};
+const DERIVED = {"deck_top": 48, "deck_bottom": 41, "hub_h": 1, "total_height": 214, "moving_mass_g": 155, "holder_mass_g": 21, "phone_bottom_clearance": 28, "phone_bottom_clearance_min": 17.4, "phone_low_angle": 30.0, "plug_clearance_min": 6.9, "plug_low_angle": 30.0, "phone_back": 16, "clip_com": [-0.2, 11.05, 13.95], "gap_flange_mm": 1.0, "gap_corner_mm": 1.5, "gap_top_mm": 4.2, "torque_max": 0.63, "torque_angle": 30.0, "torque0": 0.3, "geom": {"neck_a": 20, "body_x0": -8.7, "flange_x": 6.8, "zc": -5.5, "cover_x0": -14.7, "cover_x1": -10.7, "neck_x1": 17.2, "neck_top": 12.45, "neck_len": 62.113, "ear_l_x0": -25.2, "ear_r_x0": 19.2, "horn_top_x": 22.7, "jaw_in": 31.5, "jaw_out": 34.0, "clip_y0": 12.5, "clip_y1": 27.3, "clip_z0": -18, "phone_back": 16, "deck_z": -44, "foot_x0": -22.7, "foot_x1": 25.2, "foot_y0": -27.315, "foot_y1": -0.258, "wire_x": -8.95, "wire_exit_y": -16.015}};
 /* === /GENERATED === */
 const D = P.design, SV = P.servo, MB = P.motion_base, AT = P.atom, PH = P.phone;
 // ---- 簡易3D (Canvas 2D, 外部依存なし) ----
-const LIGHT = (() => { const v = [0.45, 0.8, 0.5]; const l = Math.hypot(...v); return v.map(x => x / l); })();
 function rotY(p, a) { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; }
 function rotX(p, a) { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; }
 
@@ -137,64 +138,12 @@ function cylXInto(arr, cx, cy, cz, r, h, color, seg = 24) {
   faces.push(lft, lft.slice().reverse(), rgt, rgt.slice().reverse());
   arr.push({ color, faces });
 }
-function faceNormal(pts) {
-  const [a, b, c] = pts;
-  const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const v = [c[0] - b[0], c[1] - b[1], c[2] - b[2]];
-  const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-  const l = Math.hypot(...n) || 1;
-  return n.map(x => x / l);
-}
-// 汎用描画: items = [{faces, color, alpha}], tf = 点変換, view = {az, el, zoom, cx, cy}
-function renderScene(ctx, w, h, items, tf, view, ground) {
-  const proj = (p) => {
-    let q = rotY(tf(p), view.az);
-    q = rotX(q, view.el);
-    return [view.cx + q[0] * view.zoom, view.cy - q[1] * view.zoom, q[2]];
-  };
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#f4f4f2"; ctx.fillRect(0, 0, w, h);
-  if (ground) {
-    ctx.strokeStyle = "#dddddd"; ctx.lineWidth = 1; ctx.beginPath();
-    for (let g = -140; g <= 140; g += 20) {
-      let a = proj([g, 0, -140]), b = proj([g, 0, 140]);
-      ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
-      a = proj([-140, 0, g]); b = proj([140, 0, g]);
-      ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
-    }
-    ctx.stroke();
-  }
-  const list = [];
-  for (const it of items) {
-    for (const face of it.faces) {
-      const world = face.map(p => tf(p));
-      let vw = world.map(p => { let q = rotY(p, view.az); return rotX(q, view.el); });
-      const n = faceNormal(vw);
-      if (n[2] < -0.02) continue;
-      const depth = vw.reduce((s, p) => s + p[2], 0) / vw.length;
-      const wl = faceNormal(world);
-      const shade = 0.45 + 0.55 * Math.max(0, wl[0] * LIGHT[0] + wl[1] * LIGHT[1] + wl[2] * LIGHT[2]);
-      list.push({ world, depth, color: it.color, shade, alpha: it.alpha == null ? 1 : it.alpha });
-    }
-  }
-  list.sort((a, b) => a.depth - b.depth);
-  for (const item of list) {
-    const pts = item.world.map(p => proj(p));
-    const [r, g, b] = item.color.map(c => Math.min(255, Math.round(c * item.shade + 12)));
-    ctx.fillStyle = `rgba(${r},${g},${b},${item.alpha})`;
-    ctx.strokeStyle = "rgba(60,70,80,0.35)";
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
-  return proj;
-}
+// 描画は viewer3d.js の renderScene (WebGL)
 
 // ---- 色 ----
 const C_BASE = [223, 227, 230], C_DARK = [154, 164, 171], C_STACK = [240, 217, 160],
       C_ATOM = [185, 216, 186], C_SERVO = [215, 122, 122], C_PHONE = [28, 39, 51],
-      C_GAUGE = [170, 200, 225];
+      C_GAUGE = [170, 200, 225], C_CLIP = [236, 205, 120];
 
 // ---- 部品定義 (座標は設計どおり: x=左右, y=高さ, z=前後。チルト部品は軸原点) ----
 function shapesBottomPlate() {
@@ -222,8 +171,8 @@ function shapesPanServo() {
   const b = D.flange_z - SV.flange_from_bottom;             // サドル吊り時のサーボ底面
   boxInto(s, -SV.shaft_offset, b + SV.body_h / 2, 0, SV.body_l, SV.body_h, SV.body_w, C_SERVO); // ボディ
   boxInto(s, -SV.shaft_offset, D.flange_z + SV.flange_t / 2, 0, SV.flange_l, SV.flange_t, SV.body_w, C_SERVO); // フランジ
-  cylInto(s, 0, b + 24, 0, SV.boss_d / 2, 5, C_SERVO);      // ボス
-  cylInto(s, 0, b + 27.5, 0, SV.shaft_d / 2, 4, C_DARK);    // シャフト
+  cylInto(s, 0, b + (SV.body_h + SV.boss_top) / 2, 0, SV.boss_d / 2, SV.boss_top - SV.body_h, C_SERVO);      // ボス
+  cylInto(s, 0, b + (SV.boss_top + SV.shaft_tip) / 2, 0, SV.shaft_d / 2, SV.shaft_tip - SV.boss_top, C_DARK);  // シャフト
   return s;
 }
 function shapesShell() {
@@ -237,42 +186,58 @@ function shapesDeck() {
   cylInto(s, 0, DERIVED.deck_bottom + D.deck_t / 2, 0, D.base_d / 2, D.deck_t, C_BASE); // デッキ
   return s;
 }
-function shapesCheek(sign) {
-  const s = [];
-  const cx = sign * (D.cheek_x_in + D.cheek_t / 2);
-  const drop = D.axis_h - DERIVED.deck_top;
-  const fbC = -D.axis_back + (D.cheek_y_back + D.cheek_y_front) / 2;
-  boxInto(s, cx, DERIVED.deck_top + (drop + D.boss_r) / 2, fbC, D.cheek_t, drop + D.boss_r, DERIVED.cheek_depth, C_BASE); // 板
-  cylXInto(s, cx, D.axis_h, -D.axis_back, D.boss_r, D.cheek_t, C_BASE);        // ボス
-  boxInto(s, cx - sign * D.foot_ext / 2, DERIVED.deck_top + 2, fbC, D.cheek_t + D.foot_ext, 4, DERIVED.cheek_depth, C_BASE); // 足 (内側の張り出し)
-  boxInto(s, cx, DERIVED.deck_top + 2, -D.axis_back + D.cheek_y_front + D.toe_len / 2, D.cheek_t, 4, D.toe_len, C_BASE); // 前つま先 (ネジ)
-  boxInto(s, cx + sign * (D.cheek_t + D.tab_w) / 2, DERIVED.deck_top + 2, -D.axis_back + (D.tab_y_back + D.cheek_y_front) / 2, D.tab_w, 4, D.cheek_y_front - D.tab_y_back, C_BASE); // 外タブ (ネジ)
+// 首まわりはサーボ座標 (x, 首に沿った y_s=厚み方向, z_s=首に沿って上) で作り、首の傾きに回してチルト軸へ置く
+const G = DERIVED.geom, NECK_A = G.neck_a * Math.PI / 180;
+function neckPt(x, ys, zs) {                     // サーボ座標 → 世界 (パン側。x 左右, 高さ, 前後)
+  const q = rotX([x, zs, ys], NECK_A);
+  return [q[0], q[1] + D.axis_h, q[2] - D.axis_back];
+}
+function neckBoxInto(arr, x0, x1, y0, y1, z0, z1, color) {
+  const tmp = [];
+  boxInto(tmp, (x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2, x1 - x0, z1 - z0, y1 - y0, color);
+  arr.push({ color, faces: tmp[0].faces.map(f => f.map(p => neckPt(p[0], p[2], p[1]))) });
+}
+function shapesNeck() {
+  const s = [], t = D.neck_half_t;
+  neckBoxInto(s, G.cover_x1, G.neck_x1, -t, t, G.neck_top - G.neck_len, G.neck_top, C_BASE);           // 柱と上端のハウジング
+  const fy = (G.foot_y0 + G.foot_y1) / 2 - D.axis_back;
+  boxInto(s, (G.foot_x0 + G.foot_x1) / 2, DERIVED.deck_top + D.foot_t / 2, fy, G.foot_x1 - G.foot_x0, D.foot_t, G.foot_y1 - G.foot_y0, C_BASE); // 足
   return s;
 }
-function shapesBackBox() {
+function shapesNeckCover() {
+  const s = [], t = D.neck_half_t;
+  neckBoxInto(s, G.cover_x0, G.cover_x1, -t, t, G.neck_top - G.neck_len + 4, G.neck_top, [205, 214, 220]);   // 横蓋
+  return s;
+}
+function shapesClip() {
+  // 頭: スマホを左右から挟むクリップ。耳 2 枚が首の上端を挟む
   const s = [];
-  const cy = -D.grip - 3 + D.box_l / 2;                     // 沿方向の中心 (概念表示)
-  const fbC = (-D.box_back + (D.axis_back - PH.t / 2 - D.spacer_t)) / 2;
-  const armD = PH.t + 2 * D.spacer_t;                       // アームの前後幅
-  boxInto(s, 0, cy, fbC, D.box_w, D.box_l, D.box_t, C_DARK);           // 本体 (チルト軸原点)
-  boxInto(s, 0, cy, -D.box_back - D.spacer_t / 2, D.box_w, D.box_l, D.spacer_t, C_DARK); // 背板
-  boxInto(s, -(D.cheek_x_in - D.cheek_clr - D.arm_t / 2), cy, D.axis_back, D.arm_t, D.box_l, armD, C_DARK); // 保持アーム L
-  boxInto(s, (D.cheek_x_in - D.cheek_clr - D.arm_t / 2), cy, D.axis_back, D.arm_t, D.box_l, armD, C_DARK);  // 保持アーム R
-  boxInto(s, 0, -D.grip - D.ledge_h / 2, D.axis_back, 2 * D.cheek_x_in, D.ledge_h, armD, C_DARK); // 下レール
+  const BOX = (cx, cy, cz, w, h, d) => boxInto(s, cx, cy, cz, w, h, d, C_CLIP);
+  const CYL = (ex) => cylXInto(s, ex, 0, 0, D.ear_r, D.ear_t, C_CLIP);
+  const zt = D.clip_top, z0 = G.clip_z0, yd = G.clip_y1 - G.clip_y0, yc = (G.clip_y0 + G.clip_y1) / 2;
+  BOX(0, (D.bar_z0 + zt) / 2, (G.clip_y0 + G.phone_back) / 2, 2 * G.jaw_out, zt - D.bar_z0, G.phone_back - G.clip_y0);    // 背中のバー
+  for (const sx of [-1, 1]) {
+    BOX(sx * (G.jaw_in + D.jaw_t / 2), (z0 + zt) / 2, yc, D.jaw_t, zt - z0, yd);                                         // 顎
+    BOX(sx * (G.jaw_in - D.claw_w / 2), (z0 + zt) / 2, G.clip_y1 - D.claw_t / 2, D.claw_w, zt - z0, D.claw_t);              // 前爪
+    BOX(sx * (D.hook_x_in + G.jaw_in) / 2, z0 + D.hook_t / 2, yc, G.jaw_in - D.hook_x_in, D.hook_t, yd);                  // 下受け
+    const ex = sx > 0 ? G.ear_r_x0 + D.ear_t / 2 : G.ear_l_x0 + D.ear_t / 2;
+    CYL(ex);                                                                                                            // 耳 (軸のまわり)
+    BOX(ex, zt / 2, (G.phone_back + G.clip_y0 - D.ear_r) / 2, D.ear_t, zt, G.phone_back - G.clip_y0 + D.ear_r);           // 耳の板 (概念表示)
+  }
   return s;
 }
 function shapesTiltServo() {
-  const s = [];
-  const boss = D.box_w / 2 - 5.5;
-  boxInto(s, boss - 12.75, -SV.shaft_offset, 0, SV.body_h, SV.body_l, SV.body_w, C_SERVO); // ボディ
-  boxInto(s, boss - 7.25, -SV.shaft_offset, 0, SV.flange_t, SV.flange_l, SV.body_w, C_SERVO); // フランジ
-  cylXInto(s, boss, 0, 0, SV.boss_d / 2, 5, C_SERVO);       // ボス
-  cylXInto(s, boss + 3.5, 0, 0, SV.shaft_d / 2, 4, C_DARK); // シャフト
+  const s = [], x0 = G.body_x0;
+  neckBoxInto(s, x0, x0 + SV.body_h, -SV.body_w / 2, SV.body_w / 2, G.zc - SV.body_l / 2, G.zc + SV.body_l / 2, C_SERVO);  // ボディ
+  neckBoxInto(s, G.flange_x, G.flange_x + SV.flange_t, -SV.body_w / 2, SV.body_w / 2, G.zc - SV.flange_l / 2, G.zc + SV.flange_l / 2, C_SERVO); // フランジ
+  neckBoxInto(s, x0 + SV.body_h, x0 + SV.boss_top, -SV.boss_d / 2, SV.boss_d / 2, -SV.boss_d / 2, SV.boss_d / 2, C_SERVO);  // ボス (概念表示)
   return s;
 }
 function shapesPhone() {
   const s = [];
   boxInto(s, 0, PH.h / 2 - D.grip, D.axis_back, PH.w, PH.h, PH.t, C_PHONE); // Rakuten Hand
+  boxInto(s, 0, -D.grip - 6.5, G.phone_back + 4.75, 12, 13, 6.5, C_DARK);                          // 充電プラグ
+  boxInto(s, 6 + D.plug_side_len / 2, -D.grip - 9, G.phone_back + 4.75, D.plug_side_len, 8, 6.5, C_DARK); // 横向き L 字アダプタ
   return s;
 }
 function shapesGauge() {
@@ -282,46 +247,39 @@ function shapesGauge() {
   return s;
 }
 
-function shapesBackLid() {
-  const s = [];
-  boxInto(s, D.lid_screw_x + 3, -SV.shaft_offset, -D.box_back - D.lid_t / 2, 30, 43, D.lid_t, C_BASE);   // 裏蓋 (概念表示)
-  return s;
-}
 function shapesPivotPin() {
   const s = [];
-  const x0 = -(D.cheek_x_in + D.cheek_t);
+  const x0 = G.ear_l_x0;
   cylXInto(s, x0 - D.pin_head_t / 2, 0, 0, D.pin_head_d / 2, D.pin_head_t, C_GAUGE);                  // ピン頭
-  cylXInto(s, x0 + D.pin_len / 2, 0, 0, D.pin_d / 2, D.pin_len, C_GAUGE);                             // 軸 (中空)
+  cylXInto(s, x0 + D.pin_len / 2, 0, 0, D.pin_d / 2, D.pin_len, C_GAUGE);                             // 軸
   return s;
 }
 
 // group: base=静止 / pan=パン回転 / tilt=チルト回転。asmStep: 組み立てステップ (1..6)、asmFrom: 退避方向
-const PART_META_KEY = { plate: "bottom-plate", shell: "base-shell", deck: "pan-deck", cheekL: "cheek-left", cheekR: "cheek-right", backbox: "back-box", lid: "back-lid", pin: "pivot-pin", gauge: "fit-gauge" };
+const PART_META_KEY = { plate: "bottom-plate", shell: "base-shell", deck: "pan-deck", neck: "neck", cover: "neck-cover", clip: "clip", pin: "pivot-pin", gauge: "fit-gauge" };
 const PARTS = [
-  { id: "plate", name: "底板", kind: "印刷", group: "base", asmStep: 1, asmFrom: [0, -30, 0], shapes: shapesBottomPlate(),
+  { id: "plate", name: "底板", kind: "印刷", group: "base", asmStep: 1, asmFrom: [0, -30, 0], shapes: meshOr("bottom-plate", C_DARK, shapesBottomPlate()),
     spec: `Ø${D.plate_d}×${D.plate_t} + スタックの後ろレール・両端リップ + パンサーボのサドル（フランジ吊り・長穴つき）`, fix: "シェルへ M3×12 ×4（下から）" },
   { id: "stack", name: "ATOMスタック", kind: "購入", group: "base", asmStep: 1, asmFrom: [0, 0, -110], shapes: shapesStack(),
     spec: `ATOM Lite + ATOMIC Motion Base v1.2（実寸 ${MB.l}×${MB.w}）`, fix: "レール + 端リップ + サドル壁で位置決め、両面テープ" },
-  { id: "panservo", name: "パンサーボ SG90", kind: "購入", group: "base", asmStep: 1, asmFrom: [0, 80, 0], shapes: shapesPanServo(),
-    spec: `ボディ ${SV.body_l}×${SV.body_w}×${SV.body_h} / フランジ ${SV.flange_l} / 軸ずれ +${SV.shaft_offset}`, fix: "フランジをサドルのポケットに M2 タッピング（個体差はポケット長で吸収）" },
-  { id: "shell", name: "土台シェル", kind: "印刷", group: "base", asmStep: 2, asmFrom: [0, 140, 0], alpha: 0.35, shapes: shapesShell(),
+  { id: "panservo", name: "パンサーボ SG90", kind: "購入", group: "base", asmStep: 1, asmFrom: [0, 0, 80], shapes: shapesPanServo(),   // 前から横に滑らせて入れる (線の根元が壁に当たらない)
+    spec: `ボディ ${SV.body_l}×${SV.body_w}×${SV.body_h} / フランジ ${SV.flange_l} / 軸ずれ +${SV.shaft_offset}`, fix: "前から横に滑らせてフランジをサドルの壁に載せ、耳を M2 タッピングで留める（線は軸側の壁の出口から前へ）" },
+  { id: "shell", name: "土台シェル", kind: "印刷", group: "base", asmStep: 2, asmFrom: [0, 140, 0], alpha: 0.35, shapes: meshOr("base-shell", C_BASE, shapesShell()),
     spec: `Ø${D.base_d}×H${D.shell_top}、壁${D.shell_wall}、天面に Ø${D.shell_top_hole_d} の穴、内側に固定用の柱×4、背面に予備スロット`, fix: "底板へ M3×12 ×4（前後左右の柱）" },
-  { id: "deck", name: "パンデッキ", kind: "印刷", group: "pan", asmStep: 3, asmFrom: [0, 120, 0], shapes: shapesDeck(),
-    spec: `Ø${D.base_d}×${D.deck_t} + 裏のホーン座 Ø${D.hub_d}。シェル天面との間 ${D.pan_gap}mm は摺動パッド`, fix: "ホーンに腕ネジ M2（机上で先に）→ 軸に挿して中心ネジ（工具穴 Ø" + D.horn_access_d + "）" },
-  { id: "backbox", name: "背面ボックス＋ホルダ", kind: "印刷", group: "tilt", asmStep: 4, asmFrom: [0, 60, 90], shapes: shapesBackBox(),
-    spec: `${D.box_w}×${D.box_l}×${D.box_t} + 背板 + 保持アーム（前爪つき）+ 下レール（充電プラグの切り欠き）。サーボの帯の上下に肉抜きの窓`, fix: "軸：右=サーボ軸、左=中空ピン（ボックス側に固定）+608" },
-  { id: "tiltservo", name: "チルトサーボ（SG90 互換）", kind: "購入", group: "tilt", asmStep: 4, asmFrom: [0, 0, -100], shapes: shapesTiltServo(),
-    spec: `背面ボックスに内蔵、保持トルク ${SV.torque_sg90} kg·cm（公称）`, fix: "背面から入れて裏蓋で押さえる" },
-  { id: "lid", name: "裏蓋", kind: "印刷", group: "tilt", asmStep: 4, asmFrom: [0, 0, -130], shapes: shapesBackLid(),
-    spec: `厚${D.lid_t} の板 + サーボを押さえる舌`, fix: "背面ボックスへ M3×8 を2本" },
-  { id: "cheekL", name: "頬板（左）", kind: "印刷", group: "pan", asmStep: 5, asmFrom: [-110, 0, 0], shapes: shapesCheek(-1),
-    spec: `厚${D.cheek_t}×奥行${DERIVED.cheek_depth}、608ベアリングの座（内側リップつき）、外面にサーボ線の溝`, fix: "デッキへ M3×8 を2本（前つま先と外タブ、上から）" },
-  { id: "pin", name: "中空ピン", kind: "印刷", group: "tilt", asmStep: 5, asmFrom: [-150, 0, 0], shapes: shapesPivotPin(),
-    spec: `頭 Ø${D.pin_head_d}×${D.pin_head_t}、軸 Ø${D.pin_d}×${D.pin_len}、内径 Ø${D.pin_bore_d}（サーボ線が通る）`, fix: "608 の内輪を通して背面ボックスの穴へ圧入" },
-  { id: "cheekR", name: "頬板（右）", kind: "印刷", group: "pan", asmStep: 5, asmFrom: [110, 0, 0], shapes: shapesCheek(1),
-    spec: `厚${D.cheek_t}×奥行${DERIVED.cheek_depth}、ホーン座ぐり Ø${D.horn_cb_d}、下穴 Ø${D.horn_pilot_d}×4`, fix: "デッキへ M3×8 を2本 / ホーンは座ぐりに収めて M2" },
+  { id: "deck", name: "パンデッキ", kind: "印刷", group: "pan", asmStep: 3, asmFrom: [0, 120, 0], shapes: meshOr("pan-deck", C_BASE, shapesDeck()),
+    spec: `Ø${D.base_d}×${D.deck_t} + 裏のホーン座 Ø${D.hub_d}。シェル天面との間 ${D.pan_gap}mm は摺動パッド`, fix: "片腕ホーンを裏の座ぐりにはめ、付属のタッピングで留める（机上で先に）→ 軸に挿して中心ネジ（工具穴 Ø" + D.horn_access_d + "）" },
+  { id: "neck", name: "首", kind: "印刷", group: "pan", asmStep: 3, asmFrom: [0, 90, -40], shapes: meshOr("neck", C_BASE, shapesNeck()),
+    spec: `真下から後ろへ ${D.neck_ang}° 傾けた柱。上端にチルトサーボのポケット（左から入れ、フランジを段で受ける）、左面にサーボ線の溝、足は ${(G.foot_x1 - G.foot_x0).toFixed(0)}×${(G.foot_y1 - G.foot_y0).toFixed(0)}`, fix: "デッキへ M3×8 を2本（上から。クリップを付ける前に）" },
+  { id: "tiltservo", name: "チルトサーボ（SG90 互換）", kind: "購入", group: "pan", asmStep: 3, asmFrom: [-90, 0, 0], shapes: shapesTiltServo(),
+    spec: `首の上端に固定（傾かない）。軸は +X（右）向き。保持トルク ${SV.torque_sg90} kg·cm（公称）`, fix: "首の左から差し込み、フランジを段に当てる。耳は切らない" },
+  { id: "cover", name: "首の横蓋", kind: "印刷", group: "pan", asmStep: 3, asmFrom: [-120, 0, 0], shapes: meshOr("neck-cover", [205, 214, 220], shapesNeckCover()),
+    spec: `厚 ${D.cover_t}。サーボの底を押さえる舌、線の溝のふた、左のピンの軸受け穴 Ø${D.cover_hole_d}`, fix: "首へ M2×8 を2本（左から）" },
+  { id: "clip", name: "クリップ（頭）", kind: "印刷", group: "tilt", asmStep: 4, asmFrom: [D.horn_h, 70, 0], shapes: meshOr("clip", C_CLIP, shapesClip()),
+    spec: `スマホを左右の顎で挟む。顎の内幅 ${(PH.w - 2 * D.clip_squeeze).toFixed(1)}（スマホより ${(2 * D.clip_squeeze).toFixed(1)} 狭い）、前爪 ${D.claw_w}、下受け、背中のバー。耳 2 枚が首の上端を挟む（右=片腕ホーンの形の座ぐり、深さ ${D.horn_cb_depth}、左=ピンの穴）`, fix: "右の耳のホーンをサーボ軸に差し、工具穴から中心ネジ" },
+  { id: "pin", name: "ピン", kind: "印刷", group: "tilt", asmStep: 5, asmFrom: [-80, 0, 0], shapes: meshOr("pivot-pin", C_GAUGE, shapesPivotPin()),
+    spec: `頭 Ø${D.pin_head_d}×${D.pin_head_t}、軸 Ø${D.pin_d}×${D.pin_len}`, fix: "左の耳の穴に外から圧入。先は横蓋の穴（Ø" + D.cover_hole_d + "）で回る" },
   { id: "phone", name: "Rakuten Hand (P710)", kind: "購入", group: "tilt", asmStep: 6, asmFrom: [0, 110, 0], shapes: shapesPhone(),
-    spec: `${PH.w}×${PH.h}×${PH.t} / ${PH.mass_g}g、下端から${D.grip}mmを掴む`, fix: "上から差し込み。アームの前爪 + 下レールで抱え込み" },
+    spec: `${PH.w}×${PH.h}×${PH.t} / ${PH.mass_g}g。チルト軸はスマホ下端から ${D.grip}mm 上、背面から ${G.phone_back}mm 後ろ`, fix: "上から差し込み、下受けに載せる。充電プラグは横向きの L 字" },
   { id: "gauge", name: "フィットゲージ（試作）", kind: "印刷", group: "none", asmStep: 99, asmFrom: [0, 0, 0], shapes: shapesGauge(),
     spec: `${P.gauge.l}×${P.gauge.w}×${P.gauge.t}、サーボポケット ${D.pocket_l}×${D.pocket_w} のまわりを ${P.gauge.offsets.map(c => (c >= 0 ? "+" : "") + c).join("/")} で振る、当たり確認用`, fix: "—" },
 ];
@@ -330,17 +288,19 @@ const partById = (id) => PARTS.find(p => p.id === id);
 const ASM_STEPS = [
   "ステップ 1：底板の座ぐりの犠牲膜（4 か所）を突いて抜く。底板に ATOMスタックとパンサーボを固定。Motion Base の ch2 にサーボ延長線を挿しておく（閉じたあとは手が届かない）",
   "ステップ 2：延長線の先を天面の穴から出しながら土台シェルを被せ、底板と M3×12 ×4 で締める。天面の輪（半径 46〜50）に摺動パッドを3点貼る",
-  "ステップ 3：ホーンを付けたパンデッキの穴に延長線を下から通し、デッキを軸に挿して、中央の工具穴から中心ネジを締める（正面=90°）",
-  "ステップ 4：背面ボックスにチルトサーボを背面から入れ、裏蓋を M3×8 2本で留める（サーボ線は端子を抜いて配線トンネルへ）",
-  `ステップ 5：机上で左右の頬板を付ける（右=座ぐりのホーンに軸を挿す、左=608+中空ピン、サーボ線はピンの中へ）。一式をデッキに載せ、前つま先と外タブを M3×8 で上から締める（下穴 Ø${D.cheek_pilot_d}）。左頬板の溝でサーボ線と延長線をつなぐ`,
-  "ステップ 6：スマホを上から差し込んで完成（前爪+下レールで抱え込み、L字アダプタは下レールの切り欠きから）",
+  `ステップ 3：机上でデッキ一式を作る。パンデッキの裏にホーンを付け、首を M3×8 ×2 で上から留める（下穴 Ø${D.neck_pilot_d}）。チルトサーボを首の左から差し込み、サーボ線を首の溝からデッキの穴へ下ろして、横蓋を M2×8 ×2 で留める。サーボ線を延長線とつなぎ、中継コネクタを Motion Base の上に寝かせてから、デッキをパンサーボの軸に挿し（正面=90°）、中央の工具穴から中心ネジを締める`,
+  "ステップ 4：サーボを 90°（中央）にしてから、クリップを上から首にかぶせ、右の耳のホーン（座ぐりに M2 で留めておく）を軸に差す。右の耳の工具穴から中心ネジを締める",
+  "ステップ 5：ピンを左の耳の穴に外から圧入し、先を横蓋の穴に入れる",
+  "ステップ 6：スマホを上から差し込んで完成（左右の顎が挟み、下受けに載る）。充電プラグは横向きの L 字アダプタで右へ逃がす",
 ];
 
 // ---- 状態とモード ----
 const AXIS_H = D.axis_h, DECK_TOP = DERIVED.deck_top, GRIP = D.grip;
-const PHONE_M = PH.mass_g / 1000, HOLDER_M = D.holder_mass_g / 1000, CG_ALONG = D.cg_along, CG_PERP = D.cg_perp;
-const CHEEK_CX = D.cheek_x_in + D.cheek_t / 2;
-const CH_Y = (D.channel_y[0] + D.channel_y[1]) / 2;
+// 重力トルクの質点 (チルトローカルの前後 y・上下 z、g): スマホの中心とクリップ系 (CAD の重心)
+const MASSES = [[PH.mass_g, D.axis_back, PH.h / 2 - D.grip], [DERIVED.holder_mass_g, DERIVED.clip_com[1], DERIVED.clip_com[2]]];
+// デッキに最も近づく点: スマホ下端の前後の角と、充電プラグの下端の前後
+const LOW_PTS = [[G.phone_back, -D.grip], [G.phone_back + PH.t, -D.grip], [G.phone_back + 1.5, -D.grip - 13], [G.phone_back + 8, -D.grip - 13]];
+const WIRE_Y = -D.axis_back + G.wire_exit_y;
 let mode = "asm";
 let panA = 0, tiltA = 0, panT = 0, tiltT = 0;
 let gesture = null, gestureT0 = 0, sway = true, lastCmd = performance.now();
@@ -375,19 +335,18 @@ function beamFaces(p1, p2, t) {
 }
 const CABLES = [
   { color: [45, 45, 50], t: 3.2, pts: [
-    ["T", [0, -(GRIP - 2), D.axis_back]], ["T", [0, -(GRIP + 10), D.axis_back]], ["T", [0, -(GRIP + 13), 6]], ["T", [0, -(GRIP + 9.5), 0]],
-    ["T", [0, -(GRIP + 9.5), -8]], ["T", [0, -(GRIP + 6), -15]], ["T", [0, -(GRIP - 8), -19]],
-    ["P", [0, AXIS_H - (GRIP - 8), -(19 + D.axis_back)]], ["P", [-6, 56, -40]], ["P", [-4, DECK_TOP - 1, -49]],
-    ["B", [0, 34, -60]], ["B", [2, 16, -61]], ["B", [8, 1, -72]]] },
+    ["T", [6 + D.plug_side_len, -(GRIP + 9), D.axis_back]], ["T", [38, -(GRIP + 9), D.axis_back]], ["T", [42, -(GRIP + 18), 8]],
+    ["P", [44, DECK_TOP + 6, -30]], ["P", [44, DECK_TOP + 1, -46]],
+    ["B", [46, 34, -50]], ["B", [48, 16, -54]], ["B", [52, 1, -68]]] },
   { color: [230, 120, 50], t: 2.4, pts: [
-    ["B", [-5, 18, 6]], ["B", [-2, 10, -2]], ["B", [10, 12, -10]], ["B", [24, 15, -8]]] },
+    ["B", [-SV.shaft_offset + SV.body_l / 2 + 0.5, D.pan_servo_bottom + SV.wire_z, 0]], ["B", [10, D.pan_servo_bottom + SV.wire_z, 9]], ["B", [16, 12, 2]], ["B", [24, 15, -8]]] },
 ];
-// チルトサーボ線 (ボックス内 -> 中空ピボット -> 左頬板の外面の溝
-// -> デッキ裏の溝 -> 土台内) なので、破線で透かして描く
+// チルトサーボ線 (軸側の端 -> 上端で U ターン -> サーボの底と横蓋の間 -> 首の左面の溝 -> デッキの穴 -> デッキ裏の溝 -> 土台内) は隠れるので、破線で透かして描く
 const XRAY_CABLE = { color: "rgba(230,120,50,0.9)", pts: [
-  ["T", [22, -2, -2]], ["T", [10, 0, 0]], ["T", [-20, 0, 0]], ["T", [-31, 0, 0]],
-  ["P", [-36, AXIS_H, -D.axis_back]], ["P", [-CHEEK_CX, AXIS_H, -D.axis_back]], ["P", [-CHEEK_CX, AXIS_H - 32, -D.axis_back]], ["P", [-CHEEK_CX, DECK_TOP + 6, -D.axis_back + 5]],
-  ["P", [-CHEEK_CX, DECK_TOP - 1, -D.axis_back + CH_Y]], ["P", [-28, DECK_TOP - 6, -D.axis_back + CH_Y]], ["P", [-16, DECK_TOP - 7, -D.axis_back + 4]],
+  ["P", neckPt(G.body_x0 + SV.wire_z, 0, G.zc + SV.body_l / 2)], ["P", neckPt(G.body_x0 + SV.wire_z, 0, G.zc + SV.body_l / 2 + 3)],
+  ["P", neckPt(G.cover_x1 + 0.8, 0, G.zc + SV.body_l / 2 + 3)], ["P", neckPt(G.cover_x1 + 0.8, 0, G.zc - SV.body_l / 2)],
+  ["P", neckPt(G.wire_x, 0, -(G.neck_len - 6))],
+  ["P", [G.wire_x, DECK_TOP - 1, WIRE_Y]], ["P", [G.wire_x, DECK_TOP - 6, WIRE_Y + D.groove_len]],
   ["B", [-12, 32, -2]], ["B", [-2, 20, -8]], ["B", [24, 15, -8]]] };
 function cablePoint(frame, p) {
   if (frame === "B") return p;
@@ -418,7 +377,8 @@ function buildItems() {
     const off = part.asmFrom.map(v => v * (1 - e));
     const alpha = (part.alpha == null ? 1 : part.alpha) * (mode === "asm" && e < 1 ? 0.12 + 0.88 * e : 1);
     for (const sh of part.shapes) {
-      items.push({ color: sh.color, alpha, faces: sh.faces.map(f => f.map(p => groupTf(p, part, off))) });
+      if (sh.mesh) items.push({ color: sh.color, alpha, mesh: sh.mesh, xf: (p) => groupTf(p, part, off) });
+      else items.push({ color: sh.color, alpha, faces: sh.faces.map(f => f.map(p => groupTf(p, part, off))) });
     }
   }
   if (mode === "motion") items.push(...buildCableItems());
@@ -433,7 +393,7 @@ function drawMain() {
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const view = { az, el, zoom, cx: w / 2, cy: h * 0.58 };
+  const view = { az, el, zoom, cx: w / 2, cy: h * 0.5, ty: 90 };   // 首の付け根あたりを中心に回す
   const proj = renderScene(ctx, w, h, buildItems(), (p) => p, view, true);
   // 隠し配線 (チルトサーボ線) を破線で透かして描く (動作モードのみ)
   if (mode === "motion") {
@@ -446,8 +406,8 @@ function drawMain() {
   }
   // スマホの顔
   const phone = partById("phone");
-  if (partProgress(phone) > 0.9) {
-    const fp = (x, y) => proj(groupTf([x, (PH.h / 2 - GRIP) + y, D.axis_back + PH.t / 2 + 0.3], phone, [0, 0, 0]));
+  const fp = (x, y, dz = PH.t / 2 + 0.3) => proj(groupTf([x, (PH.h / 2 - GRIP) + y, D.axis_back + dz], phone, [0, 0, 0]));
+  if (partProgress(phone) > 0.9 && fp(0, 30)[2] > fp(0, 30, -PH.t / 2)[2]) {     // 画面がこちらを向いているときだけ (後ろから透けない)
     const ex = fp(4.5, 30), ex0 = fp(0, 30);
     const eyeR = Math.max(1.5, Math.abs(ex[0] - ex0[0]));
     ctx.fillStyle = "#f5f5f5";
@@ -476,18 +436,18 @@ function renderMinis() {
     const c2 = card.querySelector("canvas");
     const x2 = c2.getContext("2d");
     let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-    for (const sh of part.shapes) for (const f of sh.faces) for (const p of f) {
+    for (const sh of part.shapes) for (const p of shapePoints(sh)) {
       for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], p[i]); mx[i] = Math.max(mx[i], p[i]); }
     }
     const c = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
     const r = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2 || 10;
-    const items = part.shapes.map(sh => ({ color: sh.color, alpha: part.alpha == null ? 1 : Math.max(part.alpha, 0.75), faces: sh.faces }));
+    const items = part.shapes.map(sh => ({ color: sh.color, alpha: part.alpha == null ? 1 : Math.max(part.alpha, 0.75), faces: sh.faces, mesh: sh.mesh, xf: (p) => p }));
     renderScene(x2, 480, 300, items, (p) => [p[0] - c[0], p[1] - c[1], p[2] - c[2]],
       { az: -0.65, el: 0.42, zoom: 130 / r, cx: 240, cy: 150 }, false);
   }
   const note = document.createElement("div");
   note.className = "card";
-  note.innerHTML = `<h3>その他</h3><div class="spec">608ベアリング（左軸）/ M2・M3ネジ / PTFE摺動パッド / ゴム足 / USB-Cケーブル×2<br>買い物：Motion Base v1.2 ¥1,606 + SG90 互換サーボ ×2</div>`;
+  note.innerHTML = `<h3>その他</h3><div class="spec">M2・M3ネジ（首の足 M3×8 ×2、横蓋 M2×8 ×2）/ 横向きの USB-C L 字アダプタ / PTFE摺動パッド / ゴム足 / USB-Cケーブル×2<br>買い物：Motion Base v1.2 ¥1,606 + SG90 互換サーボ ×2</div>`;
   grid.appendChild(note);
 }
 
@@ -583,18 +543,14 @@ function animate() {
   tiltA = stepToward(tiltA, tiltT, 1);
   if (mode !== "parts") drawMain();
   if (mode === "motion") {
-    const tRad = Math.abs(tiltA) * Math.PI / 180;
-    const torque = (PHONE_M + HOLDER_M) * (CG_ALONG / 10 * Math.sin(tRad) + CG_PERP / 10 * Math.cos(tRad));
-    let minY = Infinity;
-    for (const dz of [D.axis_back - PH.t / 2, D.axis_back + PH.t / 2]) {
-      minY = Math.min(minY, AXIS_H - GRIP * Math.cos(tRad) - dz * Math.sin(tRad));
-    }
-    const clearance = minY - DECK_TOP;
+    const tRad = tiltA * Math.PI / 180, c = Math.cos(tRad), s = Math.sin(tRad);
+    const torque = Math.abs(MASSES.reduce((acc, [m, y, z]) => acc + m * (y * c + z * s), 0)) / 10000;
+    const clearance = Math.min(...LOW_PTS.map(([y, z]) => AXIS_H - y * s + z * c)) - DECK_TOP;
     $("panVal").textContent = `${Math.round(panA)}°`;
     $("tiltVal").textContent = `${Math.round(tiltA)}°`;
     readout.innerHTML =
       `チルト保持トルク: <b>${torque.toFixed(2)} kg·cm</b>（SG90 の公称 ${SV.torque_sg90} に対して ${(SV.torque_sg90 / Math.max(torque, 0.01)).toFixed(1)} 倍）<br>` +
-      `スマホ下端とデッキの隙間: <b class="${clearance > 0 ? "ok" : "warn"}">${clearance.toFixed(1)} mm</b><br>` +
+      `スマホ・充電プラグとデッキの隙間: <b class="${clearance > 0 ? "ok" : "warn"}">${clearance.toFixed(1)} mm</b><br>` +
       `パン端まで: あと ${Math.max(0, D.pan_stop - Math.abs(panA)).toFixed(0)}°（${D.pan_stop}°が想定端。機械ストッパは未実装）`;
   }
 }

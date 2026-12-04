@@ -1,5 +1,7 @@
 # SolidCraft の生成物 (build.py が毎回作り直す)
 cad/**/*.stl
 cad/**/*.sc
+# SolidCraft アプリが開いている間に置くロックファイル
+**/.~*.lock
 *.bak
 __pycache__/
