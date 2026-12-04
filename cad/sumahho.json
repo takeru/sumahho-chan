@@ -222,14 +222,9 @@
     },
     {
       "name": "foot_corner_r",
-      "expr": "10 mm",
+      "expr": "3 mm",
       "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "foot_edge_r",
-      "expr": "1.5 mm",
-      "unit": "mm",
+      "comment": "足の前の 2 隅の丸め (左右対称)",
       "model": false
     },
     {
@@ -239,20 +234,8 @@
       "model": false
     },
     {
-      "name": "foot_margin",
-      "expr": "3 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
       "name": "foot_t",
       "expr": "4 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "foot_wing",
-      "expr": "8 mm",
       "unit": "mm",
       "model": false
     },
@@ -404,12 +387,6 @@
     {
       "name": "neck_pilot_d",
       "expr": "2.6 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "neck_root_r",
-      "expr": "2 mm",
       "unit": "mm",
       "model": false
     },
@@ -674,12 +651,6 @@
       "model": false
     },
     {
-      "name": "shell_slot_w",
-      "expr": "14 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
       "name": "shell_top",
       "expr": "40 mm",
       "unit": "mm",
@@ -704,12 +675,6 @@
       "model": false
     },
     {
-      "name": "slot_h",
-      "expr": "8 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
       "name": "slot_l",
       "expr": "6.4 mm",
       "unit": "mm",
@@ -718,18 +683,6 @@
     {
       "name": "slot_w",
       "expr": "1.6 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "slot_x",
-      "expr": "16 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "slot_z",
-      "expr": "24 mm",
       "unit": "mm",
       "model": false
     },
@@ -749,30 +702,6 @@
       "name": "tilt_check",
       "expr": "30 deg",
       "unit": "deg",
-      "model": false
-    },
-    {
-      "name": "usb_fb_center",
-      "expr": "-19 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "usb_h",
-      "expr": "12 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "usb_w",
-      "expr": "14 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "usb_z",
-      "expr": "23.5 mm",
-      "unit": "mm",
       "model": false
     },
     {
@@ -1199,9 +1128,9 @@
     },
     {
       "name": "foot_y0",
-      "expr": "deck_z * tan(neck_ang) - neck_half_t / cos(neck_ang) - foot_margin",
+      "expr": "deck_z * tan(neck_ang) - neck_half_t / cos(neck_ang)",
       "unit": "mm",
-      "comment": "首の足の後ろ端",
+      "comment": "足の後ろの端 = デッキ上面の高さでの首の後ろの面。足の後ろの面は、首と横蓋の後ろの面の延長 (20° の斜面) で切る (首 足の後ろを斜めに切る)",
       "model": false
     },
     {
@@ -1213,14 +1142,14 @@
     },
     {
       "name": "foot_x0",
-      "expr": "cover_x0 - foot_wing",
+      "expr": "cover_x0",
       "unit": "mm",
       "comment": "首の足の左端",
       "model": false
     },
     {
       "name": "foot_x1",
-      "expr": "neck_x1 + foot_wing",
+      "expr": "neck_x1",
       "unit": "mm",
       "comment": "首の足の右端",
       "model": false
@@ -1653,6 +1582,91 @@
       "expr": "8.2 mm",
       "unit": "mm",
       "comment": "ピンの、左の耳の穴に入る部分の径 (段付き)。耳の穴 ear_pin_hole_d と同じ径から始め、緩ければ太く・キツければ細くして、ピンだけ刷り直す。先の pin_d は横蓋の穴で回る",
+      "model": false
+    },
+    {
+      "name": "shell_cable_hole_x",
+      "expr": "16 mm",
+      "unit": "mm",
+      "comment": "土台シェルのケーブルの穴 (丸、背面、後ろの柱の右) の中心の x。土台に入れるケーブルはこの穴 1 つから (デモでは ATOM の USB-C とサーボ電源の切った USB ケーブル)",
+      "model": false
+    },
+    {
+      "name": "neck_bolt_x1",
+      "expr": "-0.5 mm",
+      "unit": "mm",
+      "comment": "首をデッキに留める M3 の位置 (チルト軸を原点にした座標で x 2 本と y)。デッキの裏から真上へ、首の柱にねじ込む (頭はデッキ裏の座ぐりに沈む)",
+      "model": false
+    },
+    {
+      "name": "neck_bolt_x2",
+      "expr": "11.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "neck_bolt_y",
+      "expr": "-11 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "neck_bolt_depth",
+      "expr": "18 mm",
+      "unit": "mm",
+      "comment": "首の柱の下穴 (neck_pilot_d) のデッキ上面からの深さ。ふだんは M3×16 を直接ねじ込む (入り 12.5)",
+      "model": false
+    },
+    {
+      "name": "nut_af",
+      "expr": "5.5 mm",
+      "unit": "mm",
+      "comment": "ねじ山が緩んだとき用の M3 ナット (対辺・厚さ)。首の左面からの横穴に 2 個入れ、ボルトを M3×20 に替える",
+      "model": false
+    },
+    {
+      "name": "nut_t",
+      "expr": "2.4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "nut_clr",
+      "expr": "0.3 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "neck_nut_z",
+      "expr": "12 mm",
+      "unit": "mm",
+      "comment": "ナットの横穴の下面のデッキ上面からの高さ",
+      "model": false
+    },
+    {
+      "name": "deck_bolt_cb_d",
+      "expr": "6.5 mm",
+      "unit": "mm",
+      "comment": "デッキ裏のボルトの頭の座ぐり (径・深さ)",
+      "model": false
+    },
+    {
+      "name": "deck_bolt_cb_depth",
+      "expr": "3.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "shell_cable_hole_d",
+      "expr": "14 mm",
+      "unit": "mm",
+      "comment": "土台シェルのケーブルの穴 (背面、後ろの柱の右) の径と中心の高さ。USB-C のプラグ (約 12×6.5) と切った USB ケーブルが通る",
+      "model": false
+    },
+    {
+      "name": "shell_cable_hole_z",
+      "expr": "28.5 mm",
+      "unit": "mm",
       "model": false
     }
   ],
@@ -3199,49 +3213,25 @@
       "operation": "cut"
     },
     {
-      "id": 40,
-      "name": "シェル USB の開口",
+      "id": 208,
+      "name": "シェル ケーブルの丸穴",
       "suppressed": false,
       "param_names": [
-        "d88",
-        "d89",
-        "d90"
+        "d420",
+        "d421"
       ],
       "participants": [
         "BaseShell"
       ],
-      "type": "box",
-      "corner": [
-        "-(base_d / 2) - 2",
-        "usb_fb_center - usb_w / 2",
-        "usb_z"
-      ],
-      "length": "base_d / 2 + 2 - (sqrt((base_d / 2 - shell_wall)^2 - max(abs(usb_fb_center - usb_w / 2), abs(usb_fb_center + usb_w / 2))^2) - 1)",
-      "width": "usb_w",
-      "height": "usb_h",
-      "operation": "cut"
-    },
-    {
-      "id": 41,
-      "name": "シェル 背面のスロット",
-      "suppressed": false,
-      "param_names": [
-        "d91",
-        "d92",
-        "d93"
-      ],
-      "participants": [
-        "BaseShell"
-      ],
-      "type": "box",
-      "corner": [
-        "slot_x - shell_slot_w / 2",
+      "type": "cylinder",
+      "base": [
+        "shell_cable_hole_x",
         "-(base_d / 2) - 1",
-        "slot_z"
+        "shell_cable_hole_z"
       ],
-      "length": "shell_slot_w",
-      "width": "base_d / 2 + 1 - (sqrt((base_d / 2 - shell_wall)^2 - max(abs(slot_x - shell_slot_w / 2), abs(slot_x + shell_slot_w / 2))^2) - 1)",
-      "height": "slot_h",
+      "axis": [0.0, 1.0, 0.0],
+      "radius": "(shell_cable_hole_d) / 2",
+      "height": "base_d / 2 + 1 - (sqrt((base_d / 2 - shell_wall)^2 - (abs(shell_cable_hole_x) + shell_cable_hole_d / 2)^2) - 1)",
       "operation": "cut"
     },
     {
@@ -3722,7 +3712,7 @@
     },
     {
       "id": 53,
-      "name": "デッキ 首の足の下穴1",
+      "name": "デッキ 首のボルトの穴1",
       "suppressed": false,
       "param_names": [
         "d112",
@@ -3733,18 +3723,18 @@
       ],
       "type": "cylinder",
       "base": [
-        "(foot_x0 + cover_x0) / 2",
-        "axis_fb + (foot_y0 + foot_y1) / 2",
-        "deck_t - 5"
+        "neck_bolt_x1",
+        "axis_fb + neck_bolt_y",
+        -1.0
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(neck_pilot_d) / 2",
-      "height": "6",
+      "radius": "neck_hole_d / 2",
+      "height": "deck_t + 2",
       "operation": "cut"
     },
     {
       "id": 54,
-      "name": "デッキ 首の足の下穴2",
+      "name": "デッキ 首のボルトの穴2",
       "suppressed": false,
       "param_names": [
         "d114",
@@ -3755,13 +3745,57 @@
       ],
       "type": "cylinder",
       "base": [
-        "(neck_x1 + foot_x1) / 2",
-        "axis_fb + (foot_y0 + foot_y1) / 2",
-        "deck_t - 5"
+        "neck_bolt_x2",
+        "axis_fb + neck_bolt_y",
+        -1.0
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(neck_pilot_d) / 2",
-      "height": "6",
+      "radius": "neck_hole_d / 2",
+      "height": "deck_t + 2",
+      "operation": "cut"
+    },
+    {
+      "id": 202,
+      "name": "デッキ 首のボルトの座ぐり1",
+      "suppressed": false,
+      "param_names": [
+        "d169",
+        "d170"
+      ],
+      "participants": [
+        "PanDeck"
+      ],
+      "type": "cylinder",
+      "base": [
+        "neck_bolt_x1",
+        "axis_fb + neck_bolt_y",
+        -1.0
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(deck_bolt_cb_d) / 2",
+      "height": "deck_bolt_cb_depth + 1",
+      "operation": "cut"
+    },
+    {
+      "id": 203,
+      "name": "デッキ 首のボルトの座ぐり2",
+      "suppressed": false,
+      "param_names": [
+        "d410",
+        "d411"
+      ],
+      "participants": [
+        "PanDeck"
+      ],
+      "type": "cylinder",
+      "base": [
+        "neck_bolt_x2",
+        "axis_fb + neck_bolt_y",
+        -1.0
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(deck_bolt_cb_d) / 2",
+      "height": "deck_bolt_cb_depth + 1",
       "operation": "cut"
     },
     {
@@ -4240,7 +4274,7 @@
     },
     {
       "id": 73,
-      "name": "首 足のネジ穴1",
+      "name": "首 ボルトの下穴1",
       "suppressed": false,
       "param_names": [
         "d159",
@@ -4251,18 +4285,18 @@
       ],
       "type": "cylinder",
       "base": [
-        "(foot_x0 + cover_x0) / 2",
-        "(foot_y0 + foot_y1) / 2",
+        "neck_bolt_x1",
+        "neck_bolt_y",
         "deck_z - 1"
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(neck_hole_d) / 2",
-      "height": "foot_t + 2",
+      "radius": "neck_pilot_d / 2",
+      "height": "neck_bolt_depth + 1",
       "operation": "cut"
     },
     {
       "id": 74,
-      "name": "首 足のネジ穴2",
+      "name": "首 ボルトの下穴2",
       "suppressed": false,
       "param_names": [
         "d161",
@@ -4273,13 +4307,13 @@
       ],
       "type": "cylinder",
       "base": [
-        "(neck_x1 + foot_x1) / 2",
-        "(foot_y0 + foot_y1) / 2",
+        "neck_bolt_x2",
+        "neck_bolt_y",
         "deck_z - 1"
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(neck_hole_d) / 2",
-      "height": "foot_t + 2",
+      "radius": "neck_pilot_d / 2",
+      "height": "neck_bolt_depth + 1",
       "operation": "cut"
     },
     {
@@ -4292,37 +4326,23 @@
       "edge_refs": [
         {
           "dir": [0.0, 0.0, 1.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
+          "min": [-14.7, -24.315276933025018, -44.000000000000014],
+          "max": [17.200000000000003, 10.45934621298117, 13.238523233171291]
         },
         {
           "dir": [0.0, 0.0, 1.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
-        },
-        {
-          "dir": [0.0, 0.0, 1.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
-        },
-        {
-          "dir": [0.0, 0.0, 1.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
+          "min": [-14.7, -24.315276933025018, -44.000000000000014],
+          "max": [17.200000000000003, 10.45934621298117, 13.238523233171291]
         }
       ],
       "edge_names": [
-        "F70:-x|F70:-y",
         "F70:+y|F70:-x",
-        "F70:+x|F70:-y",
-        "F70:+x|F70:+y"
+        "F60:+x|F70:+y"
       ],
       "type": "fillet",
       "edges": [
-        [-22.25, -27.315277, -42.0],
-        [-22.25, -0.258223, -42.0],
-        [24.75, -27.315277, -42.0],
-        [24.75, -0.258223, -42.0]
+        [-14.7, -0.258223, -42.0],
+        [17.2, -0.258223, -42.0]
       ],
       "radius": "foot_corner_r",
       "body": "Neck",
@@ -4389,76 +4409,119 @@
       "keep_tools": false
     },
     {
-      "id": 79,
-      "name": "首 付け根の丸め",
+      "id": 201,
+      "name": "首 ナットの横穴",
       "suppressed": false,
       "param_names": [
-        "d169"
+        "d91",
+        "d92",
+        "d93"
       ],
-      "edge_refs": [
-        {
-          "dir": [1.0, 0.0, 0.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
-        },
-        {
-          "dir": [-1.0, 0.0, 0.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
-        }
+      "participants": [
+        "Neck"
       ],
-      "edge_names": [
-        "F60:+y#[F61:blend(F60:+y|F60:+z),F70:+z]|F70:+z",
-        "F60:-y#[F61:blend(F60:+z|F60:-y),F70:+z]|F70:+z"
+      "type": "box",
+      "corner": [
+        "cover_x1 - 1",
+        "neck_bolt_y - (nut_af + nut_clr) / 2",
+        "deck_z + neck_nut_z"
       ],
-      "type": "fillet",
-      "edges": [
-        [2.0, -6.258223, -40.0],
-        [2.0, -22.859396, -40.0]
-      ],
-      "radius": "neck_root_r",
-      "body": "Neck",
-      "turn": "auto",
-      "tangent_chain": false
+      "length": "neck_bolt_x2 + nut_af / cos(30 deg) / 2 + nut_clr - (cover_x1 - 1)",
+      "width": "nut_af + nut_clr",
+      "height": "nut_t + nut_clr",
+      "operation": "cut"
     },
     {
-      "id": 80,
-      "name": "首 足の上の縁",
+      "id": 204,
+      "name": "首 足の後ろを切る板",
+      "suppressed": false,
+      "body_names": [
+        "FootBackTrim"
+      ],
+      "requested_body_names": [
+        "FootBackTrim"
+      ],
+      "param_names": [
+        "d412",
+        "d413",
+        "d414"
+      ],
+      "type": "box",
+      "corner": [
+        "foot_x0 - 1",
+        "-neck_half_t - 30",
+        -100.0
+      ],
+      "length": "foot_x1 - foot_x0 + 2",
+      "width": "30",
+      "height": "80",
+      "operation": "new_body"
+    },
+    {
+      "id": 205,
+      "name": "首 足の後ろを切る板を傾ける",
       "suppressed": false,
       "param_names": [
-        "d170"
+        "d415",
+        "d416",
+        "d417",
+        "d418"
+      ],
+      "type": "move",
+      "bodies": [
+        "FootBackTrim"
+      ],
+      "translate": [
+        "0",
+        "0",
+        "0"
+      ],
+      "rotate_axis": [1.0, 0.0, 0.0],
+      "origin": [0.0, 0.0, 0.0],
+      "angle": "-neck_ang"
+    },
+    {
+      "id": 206,
+      "name": "首 足の後ろを斜めに切る",
+      "suppressed": false,
+      "type": "combine",
+      "target": "Neck",
+      "tools": [
+        "FootBackTrim"
+      ],
+      "operation": "cut",
+      "keep_tools": false
+    },
+    {
+      "id": 207,
+      "name": "首 足の後ろの角の面取り",
+      "suppressed": false,
+      "param_names": [
+        "d419"
       ],
       "edge_refs": [
         {
-          "dir": [0.0, -1.0, 0.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
+          "dir": [0.0, 0.34202014332566855, 0.9396926207859084],
+          "min": [-14.7, -24.315276933025018, -44.000000000000014],
+          "max": [17.200000000000003, 10.45934621298117, 13.238523233171291]
         },
         {
-          "dir": [0.0, 1.0, 0.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
-        },
-        {
-          "dir": [-1.0, 0.0, 0.0],
-          "min": [-22.25, -27.315276933025018, -44.0],
-          "max": [24.75, 10.476447220147456, 13.285507864210583]
+          "dir": [0.0, -0.3420201433256686, -0.9396926207859084],
+          "min": [-14.7, -24.315276933025018, -44.000000000000014],
+          "max": [17.200000000000003, 10.45934621298117, 13.238523233171291]
         }
       ],
       "edge_names": [
-        "F70:+z|F70:-x",
-        "F70:+x|F70:+z",
-        "F70:+y|F70:+z"
+        "F60:+x|F60:-y#[F61:blend(F60:+z|F60:-y),F70:+z]",
+        "F60:-y#[F61:blend(F60:+z|F60:-y),F70:+z]|F70:-x"
       ],
-      "type": "fillet",
+      "type": "chamfer",
       "edges": [
-        [-22.25, -13.78675, -40.0],
-        [24.75, -13.78675, -40.0],
-        [0.0, -0.258223, -40.0]
+        [17.2, -23.588, -42.0],
+        [-14.7, -23.588, -42.0]
       ],
-      "radius": "foot_edge_r",
-      "body": "Neck",
-      "turn": "auto"
+      "distance": "neck_edge_r",
+      "body": "Neck"
     },
     {
       "id": 81,
@@ -6896,7 +6959,7 @@
     },
     {
       "id": 145,
-      "name": "首の足のネジ頭1",
+      "name": "首のボルトの頭1",
       "suppressed": false,
       "body_names": [
         "ScrewHead1"
@@ -6910,9 +6973,9 @@
       ],
       "type": "cylinder",
       "base": [
-        "(foot_x0 + cover_x0) / 2",
-        "axis_fb + (foot_y0 + foot_y1) / 2",
-        "deck_top + foot_t"
+        "neck_bolt_x1",
+        "axis_fb + neck_bolt_y",
+        "deck_bottom + deck_bolt_cb_depth - 3"
       ],
       "axis": [0.0, 0.0, 1.0],
       "radius": "(6 mm) / 2",
@@ -6921,7 +6984,7 @@
     },
     {
       "id": 146,
-      "name": "首の足のネジ頭2",
+      "name": "首のボルトの頭2",
       "suppressed": false,
       "body_names": [
         "ScrewHead2"
@@ -6935,9 +6998,9 @@
       ],
       "type": "cylinder",
       "base": [
-        "(neck_x1 + foot_x1) / 2",
-        "axis_fb + (foot_y0 + foot_y1) / 2",
-        "deck_top + foot_t"
+        "neck_bolt_x2",
+        "axis_fb + neck_bolt_y",
+        "deck_bottom + deck_bolt_cb_depth - 3"
       ],
       "axis": [0.0, 0.0, 1.0],
       "radius": "(6 mm) / 2",
@@ -7055,7 +7118,7 @@
       ]
     }
   ],
-  "next_id": 201,
+  "next_id": 209,
   "next_component_color_index": 0,
   "browser_groups": [
     {
@@ -7212,8 +7275,7 @@
         37,
         38,
         39,
-        40,
-        41,
+        208,
         42,
         43,
         44,
@@ -7224,7 +7286,26 @@
       "id": 154,
       "name": "デッキ",
       "parent": null,
-      "features": [46, 47, 48, 187, 188, 189, 190, 191, 192, 53, 54, 55, 56, 57, 58, 59]
+      "features": [
+        46,
+        47,
+        48,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        53,
+        54,
+        202,
+        203,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
     },
     {
       "id": 155,
@@ -7252,8 +7333,11 @@
         76,
         77,
         78,
-        79,
-        80,
+        201,
+        204,
+        205,
+        206,
+        207,
         81
       ]
     },

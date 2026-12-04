@@ -250,11 +250,21 @@ def servo_frame(name, shapes):
 
 def probes():
     rows = []
-    # 首の足のネジは、クリップを付ける前に上から締める (クリップの耳とは干渉させない前提で、首まわりだけ見る)
+    # 首を留める M3 は、机上でデッキを外した状態で、デッキの裏から真上へ締める。ドライバ (Ø5) がデッキ裏から座ぐりの中の頭まで届く
+    head = B.DECK_BOTTOM + D['deck_bolt_cb_depth'] - 3            # 頭の外面 (ダミーの頭は高さ 3)
     for i, (x, y) in enumerate(screw_positions(), 1):
         name = f'DriverNeck{i}'
-        rows.append(Probe(name, 'clear', ('Neck', 'NeckCover', 'TiltServo', 'PanDeck'),
-                          [cylinder(name, [x, y, B.DECK_TOP+D['foot_t']+3], 6, 100)]))
+        rows.append(Probe(name, 'clear', ('PanDeck', 'Neck'),
+                          [cylinder(name, [x, y, head - 60], 5, 60 - 0.05)]))
+    # 首の柱の下穴とナットの横穴が、柱から出ずに肉に囲まれている (下穴のまわり 1mm の筒が首の材料で埋まる)
+    for i, (x, y) in enumerate(B.FOOT_SCREWS, 1):
+        name = f'NeckBoltWall{i}'
+        r_in, r_out, h = D['neck_pilot_d'] / 2, D['neck_pilot_d'] / 2 + 1, D['neck_nut_z'] - 0.5
+        v = math.pi * (r_out ** 2 - r_in ** 2) * h
+        rows.append(Probe(name, 'hit', ('Neck',),
+                          [cylinder(name, [x, y, B.DECK_Z + 0.25], 2 * r_out, h),
+                           cylinder(name, [x, y, B.DECK_Z], 2 * r_in, h + 1, 'Z', 'cut')] + place(name, [0, B.AX[1], B.AX[2]]),
+                          v * 0.999))
     rows.append(Probe('DriverPan', 'clear', ('PanDeck',),
                       [cylinder('DriverPan', [0, 0, B.PAN_HORN_TOP], 5, B.DECK_TOP+100-B.PAN_HORN_TOP)]))
     # チルトのホーン中心ネジは、右の耳の工具穴から外側 (+X) へドライバを通して締める
@@ -316,6 +326,10 @@ def probes():
               [cylinder('WireDrop', [B.WIRE_X, wy+D['groove_len']-1.5, D['shell_top']-4],
                         2.4, B.DECK_BOTTOM+2-(D['shell_top']-4))]),
     ])
+    # 土台に入れるケーブルの丸穴 (背面、後ろの柱の右) が壁を抜けている
+    rows.append(Probe('CableHole', 'clear', ('BaseShell',),
+                      [cylinder('CableHole', [D['shell_cable_hole_x'], -D['base_d'] / 2 - 1, D['shell_cable_hole_z']],
+                                D['shell_cable_hole_d'] - 1, D['shell_wall'] + 4, 'Y')]))
     # 延長線との中継コネクタ (8×3×30) は首の溝 (長さ約 24) に入らないので、Motion Base の上に左右向きに寝かせる
     rows.append(Probe('ConnJunction', 'clear', ('PanDeck', 'BaseShell', 'MotionBase', 'AtomLite', 'PanServo', 'PanHorn'),
                       [box('ConnJunction', [B.WIRE_X, D['stack_z']-4, D['plate_t']+MB['h']+0.1], [30, 8, 3])]))
