@@ -22,7 +22,9 @@
 - `NECK.md` — 首の配線・BLE プロトコル・コマンド
 - `MECHANISM.md` — 機構設計 (寸法・トルク計算・干渉チェック)
 - `mechanism.svg` — 機構図
-- `simulator.html` — 機構シミュレーター (依存なし単一HTML、ブラウザでそのまま開ける)
+- `simulator.html` — 機構シミュレーター
+- `showcase.html` — 部品一覧・組み立て手順・首の動作をまとめたページ
+  - どちらも外部ライブラリなしで、ブラウザでそのまま開ける。同じフォルダの `viewer3d.js`（WebGL の描画）と `viewer-mesh.js`（印刷部品の CAD 形状、`build.py` が生成）を読む
 
 ## CAD
 
@@ -38,13 +40,14 @@ python3 check_assembly.py     # 組立チェックだけ
 
 [SolidCraft](https://github.com/tangency-labs/solidcraft) の CLI（`solidcraft-cli` 0.44.1 で確認）が必要。
 PATH にあればそれを使い、別の場所なら環境変数 `SOLIDCRAFT` で指定する。
+ビューア用のメッシュ（`viewer-mesh.js`）は `viewer_mesh.py` が三角形を間引いて作る。numpy と fast-simplification を使うので、`build.py` が `uv run` で呼ぶ（uv がなければ前回のメッシュのまま）。
 
 - `cad/fit-gauge-servo.json` — サーボポケットのクリアランス確認ゲージ（生成物）
-- `cad/fit-gauge-pivot.json` — 左ピボット（ピン外径・背面ボックスの穴・608 の座）の嵌合ゲージ。使い方は MECHANISM.md §4（生成物）
-- `cad/parts/*.json` — 印刷部品 8 点：土台シェル / 底板 / パンデッキ / 頬板 (右・左) / 背面ボックス / 裏蓋 / 中空ピン（生成物）
+- `cad/parts/*.json` — 印刷部品 7 点：土台シェル / 底板 / パンデッキ / 首 / 首の横蓋 / クリップ / ピン（生成物）
 - `check_assembly.py` — 部品と購入品のダミーを組立位置に並べ、干渉・隙間・ネジやサーボの通り道・浮いた塊を確認する（MECHANISM.md §8）
 
 STL と `.sc` は `build.py` が `cad/` に出力する（生成物なのでリポジトリには含めていない）。
+組立の全体は `cad/assembly.sc` で、SolidCraft アプリで開ける。ボディは首から上と首より下に分け、その中を部品のまとまりごとのグループにしてある（`build.py` の `ASSEMBLY_GROUPS`）。アプリで直しても次の生成で上書きされるので、形は `params.json` と `build.py` で変える。
 組立の座標の STL は `cad/parts/`、印刷の向きに回した STL は `cad/print/` に出る。刷るのは `cad/print/` のほう（MECHANISM.md「印刷の向き」）。プレビュー画像は:
 
 ```sh
