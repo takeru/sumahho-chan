@@ -139,29 +139,31 @@ let earState = "idle";  // idle → asking (agent に合図中) → starting →
 const post = (path, body) =>  // agent.py が固まっていても、待ち続けて操作不能にならないようにする
   fetch(path, { method: "POST", body, signal: AbortSignal.timeout(5000) });
 
-async function sendHeard(text) {
+// 聞き取った言葉と、遅延の計測用の時刻 (Date.now()) を agent.py に渡す
+async function sendHeard(text, marks, error) {
   try {
-    const res = await post("/heard", text);
+    const res = await post("/heard", JSON.stringify({ text, t: marks, error }));
     if (!res.ok) note("聞き取った言葉を渡せない: " + res.status);
   } catch (e) { note("agent.py に届かない"); }
 }
 
-function startRecognition() {
-  let heard = "", done = false;
+function startRecognition(marks) {
+  let heard = "", error, done = false;
   const finish = async () => {  // 結果あり・なし・失敗のどれでも、ここを 1 回だけ通って空文字でも必ず返す
     if (done) return;
     done = true; recog = null; earState = "sending";  // 渡し終えるまで次の聞き取りを始めない
     setFace("normal");
-    try { await sendHeard(heard); } finally { earState = "idle"; }
+    try { await sendHeard(heard, marks, error); } finally { earState = "idle"; }
   };
   earState = "starting";
   if (!SR) { note("このブラウザは音声認識に未対応"); finish(); return; }
   const r = new SR();
   r.lang = "ja-JP"; r.interimResults = false; r.continuous = false;
-  r.onstart = () => { earState = "listening"; setFace("listen"); };
-  r.onresult = (ev) => { heard = ev.results[0][0].transcript; };
-  r.onerror = (ev) => note("音声認識: " + ev.error);
-  r.onend = finish;
+  r.onstart = () => { marks.rec_start = Date.now(); earState = "listening"; setFace("listen"); };
+  r.onspeechend = () => { marks.speech_end = Date.now(); };  // 話し終わりの「通知」が届いた時刻
+  r.onresult = (ev) => { marks.result = Date.now(); heard = ev.results[0][0].transcript; };
+  r.onerror = (ev) => { error = ev.error; note("音声認識: " + ev.error); };
+  r.onend = () => { marks.rec_end = Date.now(); finish(); };  // 認識を始められなかったときは rec_end を付けない
   recog = r;
   try { r.start(); } catch (e) { note("音声認識を始められない: " + e.message); finish(); }
 }
@@ -173,6 +175,7 @@ document.getElementById("face").addEventListener("click", async (ev) => {
   if (earState === "listening") { recog.stop(); return; }
   if (earState !== "idle") return;  // 合図中・開始中の連打で聞き取りを重ねない
   earState = "asking";
+  const marks = { tap: Date.now() };
   let recognize = false;
   try {
     const res = await post("/listen");
@@ -180,7 +183,7 @@ document.getElementById("face").addEventListener("click", async (ev) => {
     else if (!res.ok) note("合図を送れない: " + res.status);
     else if (res.status === 200) recognize = (await res.json()).recognize === true;
   } catch (e) { note("agent.py に届かない"); }
-  if (recognize) startRecognition(); else earState = "idle";
+  if (recognize) startRecognition(marks); else earState = "idle";
 });
 
 // 配線の確認用: 会話なしで首だけ動かす

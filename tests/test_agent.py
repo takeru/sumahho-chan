@@ -82,6 +82,7 @@ class AgentCase(unittest.TestCase):
             ("EVENTS", queue.Queue()), ("INTENTS", queue.Queue()),
             ("BROWSER_MODE", False), ("BROWSER_READY", threading.Event()),
             ("BROWSER_LOCK", threading.Lock()), ("HAS_TTS", False),
+            ("ACTIVE_TURN", None), ("TURN_LOG", None),
         ):
             self.enterContext(patch.object(agent, name, value))
         # 実際の Termux コマンドや TTS の有無で結果を変えない。
@@ -422,6 +423,25 @@ else:
         self.assertFalse(path.exists())
         self.assertFalse(path.parent.exists())
 
+    def test_recording_marks_surround_command_requests(self):
+        timing = agent.TurnTiming()
+        seen = []
+        real_run = subprocess.run
+
+        def run(cmd, **kwargs):
+            seen.append(dict(timing.marks))
+            return real_run(cmd, **kwargs)
+
+        self.reply({"text": "結果", "code": ""})
+        with patch.object(agent, "ACTIVE_TURN", timing), \
+                patch.object(agent.time, "time", time.time, create=True), \
+                patch.object(agent.subprocess, "run", run):
+            self.assertEqual(self.listen(["", ""]), "結果")
+        self.assertIn("record_start_requested", seen[0])
+        self.assertNotIn("record_stop_requested", seen[0])
+        self.assertIn("record_stop_requested", seen[1])
+        self.assertNotIn("speech_end", timing.marks)
+
     def test_start_failure_stops_without_upload(self):
         with self.assertRaisesRegex(RuntimeError, "録音を開始できません"):
             self.listen([""], mode="fail")
@@ -583,6 +603,14 @@ class AndroidTests(AgentCase):
 
 
 class FaceFixture(AgentCase):
+    @staticmethod
+    def heard(text="", **fields):
+        return json.dumps({"text": text, **fields}, ensure_ascii=False).encode("utf-8")
+
+    @staticmethod
+    def heard_event(text):
+        return ("heard", {"text": text, "t": {}, "error": None})
+
     def setUp(self):
         super().setUp()
         self.server = self.start_server(agent._Handler)
@@ -609,6 +637,38 @@ class FaceFixture(AgentCase):
 
 
 class FaceHTTPTests(FaceFixture):
+    def test_heard_json_shape_preserves_waiting_slot(self):
+        agent.BROWSER_MODE = True
+        for body in (b"", b"{", b"null", b"[]", b'"text"', b"42", b"{}",
+                     b'{"text": null}', b'{"text": 1}', b'{"text": true}', b'{"text": []}'):
+            with self.subTest(body=body):
+                agent.BROWSER_READY.set()
+                self.assertEqual(self.post("/heard", body)[0], 400)
+                self.assertTrue(agent.BROWSER_READY.is_set())
+                self.assertTrue(agent.EVENTS.empty())
+        self.assertEqual(self.post("/heard", self.heard("次の結果"))[0], 204)
+
+    def test_heard_optional_marks_and_error_are_filtered(self):
+        agent.BROWSER_MODE = True
+        cases = [
+            ({"tap": 123, "rec_start": 456.5, "unknown": 789}, "network",
+             {"tap": 123, "rec_start": 456.5}, "network"),
+            ({"tap": True, "rec_start": "1", "speech_end": float("nan"),
+              "result": float("inf"), "rec_end": -float("inf")}, "unknown", {}, None),
+            ({"tap": None, "rec_start": [], "speech_end": {}, "result": False}, [], {}, None),
+            ([], 1, {}, None), ("wrong", None, {}, None), (None, {}, {}, None),
+            ({"speech_end": -10, "result": 0, "rec_end": 42}, "no-speech",
+             {"speech_end": -10, "result": 0, "rec_end": 42}, "no-speech"),
+            ({"tap": 10 ** 1000}, "aborted", {}, "aborted"),
+        ]
+        for stamps, error, expected_stamps, expected_error in cases:
+            with self.subTest(stamps=stamps, error=error):
+                agent.BROWSER_READY.set()
+                self.assertEqual(self.post("/heard", self.heard("結果", t=stamps, error=error))[0], 204)
+                self.assertFalse(agent.BROWSER_READY.is_set())
+                self.assertEqual(agent.EVENTS.get_nowait(),
+                                 ("heard", {"text": "結果", "t": expected_stamps, "error": expected_error}))
+
     def test_listen_host_and_origin(self):
         port = self.port
         cases = [
@@ -644,10 +704,10 @@ class FaceHTTPTests(FaceFixture):
 
     def test_heard_not_ready_and_other_ear(self):
         agent.BROWSER_MODE = True
-        self.assertEqual(self.post("/heard", "発話".encode())[0], 409)
+        self.assertEqual(self.post("/heard", self.heard("発話"))[0], 409)
         agent.BROWSER_MODE = False
         agent.BROWSER_READY.set()
-        self.assertEqual(self.post("/heard")[0], 409, "他の耳では /heard を拒否")
+        self.assertEqual(self.post("/heard", self.heard())[0], 409, "他の耳では /heard を拒否")
         self.assertTrue(agent.EVENTS.empty())
         self.assertEqual(self.post("/listen")[0], 204)
         self.assertEqual(agent.EVENTS.get_nowait(), ("tap", ""))
@@ -677,13 +737,13 @@ class FaceHTTPTests(FaceFixture):
     def test_heard_utf8_once_size_limit_and_empty_body(self):
         agent.BROWSER_MODE = True
         for label, text in (("UTF-8を受理して受付終了", " あいうえお\n "),
-                            ("2000バイトは受理", "a" * 2000), ("空本文も1件として受理", "")):
+                            ("2000バイトは受理", "a" * (2000 - len(self.heard()))), ("空本文も1件として受理", "")):
             with self.subTest(label):
                 agent.BROWSER_READY.set()
-                self.assertEqual(self.post("/heard", text.encode())[0], 204)
+                self.assertEqual(self.post("/heard", self.heard(text))[0], 204)
                 self.assertFalse(agent.BROWSER_READY.is_set())
-                self.assertEqual(agent.EVENTS.get_nowait(), ("heard", text))
-                self.assertEqual(self.post("/heard", b"second")[0], 409, "2件目は409")
+                self.assertEqual(agent.EVENTS.get_nowait(), self.heard_event(text))
+                self.assertEqual(self.post("/heard", self.heard("second"))[0], 409, "2件目は409")
                 self.assertTrue(agent.EVENTS.empty())
 
     def test_concurrent_heard_accepts_exactly_one(self):
@@ -696,7 +756,7 @@ class FaceHTTPTests(FaceFixture):
         def send(text):
             try:
                 barrier.wait(timeout=3)
-                results.put(self.post("/heard", text.encode())[0])
+                results.put(self.post("/heard", self.heard(text))[0])
             except BaseException as exc:
                 results.put(exc)
 
@@ -714,7 +774,7 @@ class FaceHTTPTests(FaceFixture):
         self.assertEqual(pair.count(409), 1, pair)
         self.assertFalse(agent.BROWSER_READY.is_set())
         self.assertEqual(agent.EVENTS.qsize(), 1)
-        self.assertIn(agent.EVENTS.get_nowait(), (("heard", "同時A"), ("heard", "同時B")))
+        self.assertIn(agent.EVENTS.get_nowait(), (self.heard_event("同時A"), self.heard_event("同時B")))
 
     def start_browser(self, events=()):
         for event in events:
@@ -748,7 +808,7 @@ class FaceHTTPTests(FaceFixture):
             self.assertTrue(results.empty())
             agent.EVENTS.put(("key", "無視"))
             agent.EVENTS.put(("tap", ""))
-            self.assertEqual(self.post("/heard", "  新しい結果\n".encode())[0], 204)
+            self.assertEqual(self.post("/heard", self.heard("  新しい結果\n"))[0], 204)
             worker.join(timeout=2)
             self.assertFalse(worker.is_alive())
             self.assertEqual(results.get_nowait(), "新しい結果")
@@ -758,11 +818,24 @@ class FaceHTTPTests(FaceFixture):
     def test_browser_empty_result(self):
         agent.BROWSER_MODE = True
         worker, results = self.start_browser()
-        self.assertEqual(self.post("/heard")[0], 204)
+        self.assertEqual(self.post("/heard", self.heard())[0], 204)
         worker.join(timeout=2)
         self.assertFalse(worker.is_alive())
         self.assertEqual(results.get_nowait(), "")
         self.assertFalse(agent.BROWSER_READY.is_set())
+
+    def test_browser_passes_marks_and_error_to_current_turn(self):
+        agent.BROWSER_MODE = True
+        timing = agent.TurnTiming()
+        with patch.object(agent, "ACTIVE_TURN", timing):
+            worker, results = self.start_browser()
+            stamps = {"tap": 1000, "speech_end": 2000, "result": 2300, "rec_end": 2400}
+            self.assertEqual(self.post("/heard", self.heard(t=stamps, error="no-speech"))[0], 204)
+            worker.join(timeout=2)
+            self.assertFalse(worker.is_alive())
+            self.assertEqual(results.get_nowait(), "")
+        self.assertEqual(timing.marks, stamps)
+        self.assertEqual(timing.ear_error, "no-speech")
 
     def test_browser_eof_while_waiting(self):
         worker, results = self.start_browser()
@@ -866,6 +939,275 @@ class MainTests(BrainFixture):
         self.assertIn("顔をタップしてから話しかけてください。", result.stdout)
         self.assertIn("おつかれさまでした。", result.stdout)
         self.assertEqual(self.seen, [])
+
+
+class TimingTests(AgentCase):
+    def test_missing_marks_are_omitted_and_negative_values_preserved(self):
+        timing = agent.TurnTiming()
+        self.assertEqual(timing.milliseconds("ok", "termux"), {})
+        timing.marks.update(heard=1000, speak_start=900, speak_end=1200)
+        self.assertEqual(timing.milliseconds("ok", "termux"),
+                         {"heard_to_tts_request": -100, "tts_call": 300})
+        timing.marks.update(speech_end=1100, record_stop_requested=1200)
+        ms = timing.milliseconds("ok", "termux")
+        self.assertEqual(ms["speech_end_to_heard"], -100)
+        self.assertEqual(ms["speech_end_to_tts_request"], -200)
+        self.assertEqual(ms["record_stop_to_heard"], -200)
+        self.assertNotIn("think", ms)
+        self.assertEqual(timing.milliseconds("ok", "none"),
+                         {"speech_end_to_heard": -100, "record_stop_to_heard": -200})
+
+    def test_python_durations_use_monotonic_clock_and_allow_overlap(self):
+        timing = agent.TurnTiming()
+        # 壁時計は巻き戻る。読み上げ要求は頭脳の応答完了より先でもよい。
+        with patch.object(agent.time, "time", side_effect=[100, 99, 98, 97, 96]), \
+                patch.object(agent.time, "monotonic", side_effect=[10, 11, 12, 13, 14]):
+            for name in ("heard", "think_start", "speak_start", "think_end", "speak_end"):
+                timing.mark(name)
+        timing.marks["speech_end"] = 100100
+        ms = timing.milliseconds("ok", "termux")
+        self.assertEqual(ms, {"speech_end_to_heard": -100, "think": 2000,
+                              "heard_to_tts_request": 2000, "speech_end_to_tts_request": -2100,
+                              "tts_call": 2000})
+        for outcome in ("think_error", "speak_error", "empty_input", "listen_error", "quit"):
+            with self.subTest(outcome=outcome):
+                failed = timing.milliseconds(outcome, "termux")
+                self.assertNotIn("think", failed)
+                self.assertNotIn("heard_to_tts_request", failed)
+                self.assertNotIn("speech_end_to_tts_request", failed)
+
+    def test_speak_returns_command_result_and_restores_face(self):
+        agent.HAS_TTS = True
+        for status in (0, 1):
+            with self.subTest(status=status), patch.object(agent.subprocess, "run",
+                    return_value=SimpleNamespace(returncode=status)), patch.object(agent, "face") as face:
+                self.assertEqual(agent.speak("返事"), status == 0)
+                self.assertEqual([call.args[0] for call in face.call_args_list], ["talk", "normal"])
+        with patch.object(agent.subprocess, "run", side_effect=OSError("失敗")), \
+                patch.object(agent, "face") as face:
+            with self.assertRaises(OSError):
+                agent.speak("返事")
+            self.assertEqual(face.call_args_list[-1].args, ("normal",))
+        agent.HAS_TTS = False
+        with patch.object(agent.subprocess, "run") as run:
+            self.assertTrue(agent.speak("表示だけ"))
+            run.assert_not_called()
+
+
+class TurnLogTests(AgentCase):
+    def test_current_run_and_completed_lines_only(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        path = root / "turns.jsonl"
+        old = b'{"previous": true}\n'
+        path.write_bytes(old)
+        log = agent.TurnLog({"AGENT_LOG": str(path)})
+        self.addCleanup(log.close)
+        self.assertEqual(log.read(), b"")
+        log.write({"turn": 1})
+        first = log.read()
+        self.assertEqual(json.loads(first), {"turn": 1})
+        log.write({"turn": 2})  # read 後も追記位置を壊さない
+        complete = log.read()
+        self.assertEqual([json.loads(line)["turn"] for line in complete.splitlines()], [1, 2])
+        log.file.write(b'{"incomplete":')
+        self.assertEqual(log.read(), complete)
+        self.assertTrue(path.read_bytes().startswith(old))
+
+    def test_write_failure_reports_once_and_keeps_completed_boundary(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        log = agent.TurnLog({"AGENT_LOG": str(root / "turns.jsonl")})
+        self.addCleanup(log.close)
+        log.write({"turn": 1})
+        complete = log.read()
+        real_file = log.file
+
+        def partial(data):
+            real_file.write(data[:3])
+            raise OSError("発話や返事を含む秘密のエラー")
+
+        failing = Mock(wraps=real_file)
+        failing.write.side_effect = partial
+        with patch.object(log, "file", failing):
+            log.write({"turn": 2})
+            log.write({"turn": 3})
+            self.assertEqual(log.read(), complete)
+        self.assertEqual(self.stderr.getvalue().count("AGENT_LOG"), 1)
+        self.assertNotIn("秘密", self.stderr.getvalue())
+        failing.write.assert_called_once()
+
+    def test_distinct_run_ids_and_default_case(self):
+        first, second = agent.TurnLog({}), agent.TurnLog({})
+        self.assertNotEqual(first.run_id, second.run_id)
+        self.assertEqual(first.case, "")
+        first.write({"turn": 1})
+        first.close()
+
+    def test_short_write_is_not_published(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        log = agent.TurnLog({"AGENT_LOG": str(root / "turns.jsonl")})
+        self.addCleanup(log.close)
+        real_file = log.file
+        failing = Mock(wraps=real_file)
+        failing.write.side_effect = lambda data: real_file.write(data[:3])
+        with patch.object(log, "file", failing):
+            log.write({"turn": 1})
+            self.assertEqual(log.read(), b"")
+        self.assertTrue(log.failed)
+        self.assertEqual(self.stderr.getvalue().count("AGENT_LOG"), 1)
+
+
+class LogHTTPTests(FaceFixture):
+    def get_log(self, headers=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+        try:
+            connection.request("GET", "/log", headers=headers or {})
+            response = connection.getresponse()
+            return response.status, dict(response.getheaders()), response.read()
+        finally:
+            connection.close()
+
+    def test_log_range_headers_and_origin_validation(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        path = root / "turns.jsonl"
+        path.write_bytes(b'{"previous": true}\n')
+        log = agent.TurnLog({"AGENT_LOG": str(path)})
+        self.addCleanup(log.close)
+        agent.TURN_LOG = log
+        log.write({"turn": 1})
+        log.file.write(b'{"incomplete":')
+        status, headers, body = self.get_log()
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["content-type"], "application/x-ndjson")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertEqual(int(headers["content-length"]), len(body))
+        self.assertEqual([json.loads(line) for line in body.splitlines()], [{"turn": 1}])
+        for headers in ({"Host": "evil.example"}, {"Origin": "https://evil.example"},
+                        {"Origin": "null"}):
+            with self.subTest(headers=headers):
+                self.assertEqual(self.get_log(headers)[0], 403)
+        self.assertEqual(self.get_log({"Origin": f"http://127.0.0.1:{self.port}"})[0], 200)
+
+    def test_log_without_configuration_is_404(self):
+        self.assertEqual(self.get_log()[0], 404)
+        agent.TURN_LOG = agent.TurnLog({})
+        self.assertEqual(self.get_log()[0], 404)
+
+
+class MainLoggingTests(AgentCase):
+    def setUp(self):
+        super().setUp()
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = root / "turns.jsonl"
+        self.enterContext(patch.dict(os.environ, {"AGENT_LOG": str(self.path), "AGENT_CASE": "baseline",
+                                                "AGENT_EAR": "keyboard", "AGENT_BRAIN": "local"}))
+
+    def run_turns(self, inputs, replies=(), speak_result=True, speaker=False):
+        self.enterContext(patch.object(agent, "HAS_TTS", speaker))
+        listen = Mock(side_effect=[*inputs, EOFError()])
+        with patch.object(agent, "brain_config", return_value={"model": "test-model"}), \
+                patch.object(agent, "ear_config", return_value=listen), \
+                patch.object(agent, "start_face_server"), patch.object(agent, "read_stdin"), \
+                patch.object(agent, "speak", return_value=speak_result), \
+                patch.object(agent, "think", side_effect=replies) as think:
+            agent.main()
+        rows = [json.loads(line) for line in self.path.read_text().splitlines()]
+        return rows, think
+
+    def test_outcomes_text_privacy_and_no_greeting_or_eof_rows(self):
+        secret_in, secret_out = "秘密の発話", "秘密の返事"
+        rows, think = self.run_turns(["", secret_in, "頭脳失敗の発話", RuntimeError(secret_in + secret_out), "おわり"],
+                                    [secret_out, RuntimeError(secret_in + secret_out)])
+        self.assertEqual([row["outcome"] for row in rows],
+                         ["empty_input", "ok", "think_error", "listen_error", "quit"])
+        self.assertEqual([row["turn"] for row in rows], [1, 2, 3, 4, 5])
+        self.assertEqual(think.call_count, 2)
+        self.assertNotIn(secret_in, self.path.read_text())
+        self.assertNotIn(secret_out, self.path.read_text())
+        self.assertEqual(len({row["run_id"] for row in rows}), 1)
+        for row in rows:
+            self.assertEqual((row["case"], row["ear"], row["brain"], row["model"], row["speaker"]),
+                             ("baseline", "keyboard", "local", "test-model", "none"))
+            self.assertIsNone(row["ear_error"])
+            self.assertNotIn("text_in", row)
+            self.assertNotIn("text_out", row)
+            self.assertNotIn("tts_call", row["ms"])
+            self.assertFalse(any("tts_request" in name for name in row["ms"]))
+        self.assertEqual((rows[1]["chars_in"], rows[1]["chars_out"]), (len(secret_in), len(secret_out)))
+        self.assertIn("think", rows[1]["ms"])
+        self.assertNotIn("think", rows[2]["ms"])
+        self.assertNotIn("heard", rows[3]["marks"])
+        self.assertEqual(len(self.stderr.getvalue().splitlines()), 7)  # 要約5件と既存のエラー表示2件
+        self.assertNotIn("声が出るまで", self.stderr.getvalue())
+        self.assertIsNone(agent.ACTIVE_TURN)
+        self.assertIsNone(agent.TURN_LOG)
+
+    def test_eof_without_input_writes_no_rows(self):
+        rows, _ = self.run_turns([])
+        self.assertEqual(rows, [])
+        self.assertEqual(self.stderr.getvalue(), "")
+
+    def test_text_logging_is_opt_in(self):
+        with patch.dict(os.environ, {"AGENT_LOG_TEXT": "1"}):
+            rows, _ = self.run_turns(["質問"], ["返事"])
+        self.assertEqual((rows[0]["text_in"], rows[0]["text_out"]), ("質問", "返事"))
+
+    def test_write_failure_does_not_stop_conversation(self):
+        real_log = agent.TurnLog({"AGENT_LOG": str(self.path)})
+        self.addCleanup(real_log.close)
+        failing = Mock(wraps=real_log.file)
+        failing.write.side_effect = OSError("秘密の失敗内容")
+        with patch.object(real_log, "file", failing), patch.object(agent, "TurnLog", return_value=real_log):
+            rows, think = self.run_turns(["質問1", "質問2"], ["返事1", "返事2"])
+        self.assertEqual(rows, [])
+        self.assertEqual(think.call_count, 2)
+        failing.write.assert_called_once()
+        self.assertEqual(self.stderr.getvalue().count("AGENT_LOG"), 1)
+        self.assertNotIn("秘密", self.stderr.getvalue())
+
+    def test_tts_success_failure_and_exception(self):
+        for result, expected in ((True, "ok"), (False, "speak_error")):
+            with self.subTest(result=result):
+                self.path.write_bytes(b"")
+                rows, _ = self.run_turns(["質問"], ["返事"], speak_result=result, speaker=True)
+                self.assertEqual(rows[0]["outcome"], expected)
+                self.assertEqual(rows[0]["speaker"], "termux")
+                self.assertIn("tts_call", rows[0]["ms"])
+                self.assertEqual("heard_to_tts_request" in rows[0]["ms"], result)
+                self.assertEqual("think" in rows[0]["ms"], result)
+                self.assertNotIn("speech_end_to_tts_request", rows[0]["ms"])
+        self.path.write_bytes(b"")
+        with patch.object(agent, "brain_config", return_value={"model": "m"}), \
+                patch.object(agent, "ear_config", return_value=Mock(side_effect=["質問", EOFError()])), \
+                patch.object(agent, "start_face_server"), patch.object(agent, "read_stdin"), \
+                patch.object(agent, "speak", side_effect=[True, OSError("秘密の返事"), True]), \
+                patch.object(agent, "think", return_value="返事"):
+            agent.main()
+        row = json.loads(self.path.read_text())
+        self.assertEqual(row["outcome"], "speak_error")
+        self.assertNotIn("秘密", self.path.read_text())
+
+    def test_browser_error_is_logged_as_listen_error(self):
+        def listen():
+            if agent.ACTIVE_TURN is not None and not self.path.stat().st_size:
+                agent.ACTIVE_TURN.ear_error = "no-speech"
+                return ""
+            raise EOFError
+
+        with patch.object(agent, "brain_config", return_value={"model": "m"}), \
+                patch.object(agent, "ear_config", return_value=listen), \
+                patch.object(agent, "start_face_server"), patch.object(agent, "read_stdin"), \
+                patch.object(agent, "speak", return_value=True):
+            agent.main()
+        row = json.loads(self.path.read_text())
+        self.assertEqual((row["outcome"], row["ear_error"]), ("listen_error", "no-speech"))
+
+    def test_log_open_failure_stops_before_server_start(self):
+        with patch.dict(os.environ, {"AGENT_LOG": str(self.path / "missing" / "file")}), \
+                patch.object(agent, "brain_config", return_value={"model": "m"}), \
+                patch.object(agent, "ear_config"), patch.object(agent, "start_face_server") as start:
+            with self.assertRaisesRegex(SystemExit, "AGENT_LOG"):
+                agent.main()
+        start.assert_not_called()
 
 
 class PortAndIntentTests(AgentCase):

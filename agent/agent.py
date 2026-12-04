@@ -25,6 +25,7 @@ keyboard は1行ずつ文字入力。「おわり」と言うか Ctrl+C / stdin 
 """
 
 import json
+import math
 import os
 import queue
 import shutil
@@ -37,6 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -85,10 +87,125 @@ SYSTEM = (
 # agent は「意図」だけ出す。実際のサーボ制御は首側 (ATOM Lite)、顔表示と
 # BLE 転送は face.html 側が担当する(face.html が /intent をポーリング)。
 INTENTS: "queue.Queue[str]" = queue.Queue()
-EVENTS: "queue.Queue[tuple[str, str]]" = queue.Queue()
+EVENTS: "queue.Queue[tuple[str, str | dict]]" = queue.Queue()
 BROWSER_MODE = False  # main() で耳を決めてから HTTP サーバを起動する
 BROWSER_READY = threading.Event()
 BROWSER_LOCK = threading.Lock()  # 準備の変更と /heard の受付をひとまとまりにする
+EAR_ERRORS = {
+    "no-speech", "aborted", "audio-capture", "network", "not-allowed",
+    "service-not-allowed", "bad-grammar", "language-not-supported",
+}
+ACTIVE_TURN = None  # 会話ループだけが更新する、現在の往復の計測
+TURN_LOG = None  # HTTP スレッドからも読む、この起動のログ
+
+
+class TurnTiming:
+    """印は壁時計、Python 内の差分は単調時計で記録する。"""
+
+    def __init__(self) -> None:
+        self.marks: dict[str, float] = {}
+        self.monotonic: dict[str, float] = {}
+        self.ear_error = None
+
+    def mark(self, name: str) -> None:
+        self.marks[name] = time.time() * 1000
+        self.monotonic[name] = time.monotonic() * 1000
+
+    def milliseconds(self, outcome: str, speaker: str) -> dict:
+        pairs = {
+            "speech_end_to_heard": ("speech_end", "heard"),
+            "record_stop_to_heard": ("record_stop_requested", "heard"),
+        }
+        if outcome == "ok":
+            pairs["think"] = ("think_start", "think_end")
+            if speaker == "termux":
+                pairs.update({
+                    "heard_to_tts_request": ("heard", "speak_start"),
+                    "speech_end_to_tts_request": ("speech_end", "speak_start"),
+                })
+        if speaker == "termux":
+            pairs["tts_call"] = ("speak_start", "speak_end")
+        result = {}
+        for name, (start, end) in pairs.items():
+            if start in self.marks and end in self.marks:
+                clock = self.monotonic if start in self.monotonic and end in self.monotonic else self.marks
+                result[name] = clock[end] - clock[start]
+        return result
+
+
+def mark_turn(name: str) -> None:
+    if ACTIVE_TURN is not None:
+        ACTIVE_TURN.mark(name)
+
+
+class TurnLog:
+    """追記の完了位置を保持し、この起動で確定した行だけ公開する。"""
+
+    def __init__(self, env=os.environ) -> None:
+        self.run_id = datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
+        self.case = env.get("AGENT_CASE", "")
+        self.include_text = env.get("AGENT_LOG_TEXT") == "1"
+        self.lock = threading.Lock()
+        self.failed = False
+        self.file = None
+        if env.get("AGENT_LOG"):
+            try:
+                self.file = open(env["AGENT_LOG"], "a+b", buffering=0)
+                self.start = self.end = self.file.seek(0, os.SEEK_END)
+            except (OSError, ValueError):
+                if self.file is not None:
+                    self.file.close()
+                sys.exit("AGENT_LOG のファイルを開けません。保存先を確認してください。")
+
+    def write(self, row: dict) -> None:
+        if self.file is None:
+            return
+        data = (json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+        with self.lock:
+            if self.failed:
+                return
+            try:
+                if self.file.write(data) != len(data):
+                    raise OSError("short write")
+                self.end = self.file.tell()
+            except OSError:
+                self.failed = True
+                print("AGENT_LOG への書き込みに失敗しました。以後のログ保存を停止します。", file=sys.stderr)
+
+    def read(self) -> bytes:
+        with self.lock:
+            self.file.seek(self.start)
+            return self.file.read(self.end - self.start)
+
+    def close(self) -> None:
+        if self.file is not None:
+            with self.lock:
+                self.file.close()
+
+
+def finish_turn(log: TurnLog, timing: TurnTiming, number: int, brain: dict,
+                outcome: str, text_in: str = "", text_out: str = "") -> None:
+    speaker = "termux" if HAS_TTS else "none"
+    ms = timing.milliseconds(outcome, speaker)
+    row = {
+        "at": datetime.fromtimestamp(time.time()).astimezone().isoformat(),
+        "run_id": log.run_id, "case": log.case,
+        "turn": number, "ear": os.environ.get("AGENT_EAR", "browser"),
+        "brain": os.environ.get("AGENT_BRAIN", "claude"), "model": brain["model"],
+        "speaker": speaker, "outcome": outcome, "ear_error": timing.ear_error,
+        "chars_in": len(text_in), "chars_out": len(text_out), "marks": timing.marks, "ms": ms,
+    }
+    if log.include_text:
+        row.update(text_in=text_in, text_out=text_out)
+    log.write(row)
+    labels = (
+        ("speech_end_to_heard", "聞き取り結果まで"), ("record_stop_to_heard", "録音停止要求から結果まで"),
+        ("think", "考える"),
+        ("speech_end_to_tts_request" if "speech_end_to_tts_request" in ms else "heard_to_tts_request",
+         "読み上げ要求まで"),
+    )
+    summary = [f"{label} {ms[key] / 1000:.1f}s" for key, label in labels if key in ms]
+    print("(" + " / ".join(summary or [outcome]) + ")", file=sys.stderr)
 
 
 def look(cmd: str) -> None:
@@ -154,7 +271,17 @@ class _Handler(BaseHTTPRequestHandler):
             body = self.rfile.read(size)
             if len(body) != size:
                 raise ValueError
-            text = body.decode("utf-8")
+            # Date.now() と同じ浮動小数点の範囲で受け、範囲外の印は下で無視する。
+            data = json.loads(body.decode("utf-8"), parse_int=float)
+            if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+                raise ValueError
+            stamps = data.get("t")
+            stamps = stamps if isinstance(stamps, dict) else {}
+            marks = {key: value for key, value in stamps.items()
+                     if key in {"tap", "rec_start", "speech_end", "result", "rec_end"}
+                     and type(value) in (int, float) and math.isfinite(value)}
+            error = data.get("error")
+            error = error if isinstance(error, str) and error in EAR_ERRORS else None
         except ValueError:  # UnicodeDecodeError も含む
             self.send_error(400)
             return
@@ -162,7 +289,7 @@ class _Handler(BaseHTTPRequestHandler):
             accepted = BROWSER_MODE and BROWSER_READY.is_set()
             if accepted:
                 BROWSER_READY.clear()
-                EVENTS.put(("heard", text))
+                EVENTS.put(("heard", {"text": data["text"], "t": marks, "error": error}))
         if not accepted:
             self.send_error(409)
             return
@@ -170,7 +297,21 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:  # noqa: N802 (BaseHTTPRequestHandler の規約)
-        if self.path == "/intent":
+        if self.path == "/log":
+            if not self.same_origin():
+                self.send_error(403)
+                return
+            if TURN_LOG is None or TURN_LOG.file is None:
+                self.send_error(404)
+                return
+            body = TURN_LOG.read()
+            self.send_response(200)
+            self.send_header("content-type", "application/x-ndjson")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif self.path == "/intent":
             try:
                 cmd = INTENTS.get_nowait()
             except queue.Empty:
@@ -214,12 +355,13 @@ def start_face_server(port: int = 8765) -> None:
 HAS_TTS = shutil.which("termux-tts-speak") is not None
 
 
-def speak(text: str) -> None:
+def speak(text: str) -> bool:
     print(f"🤖 {text}")
     face("talk")
-    if HAS_TTS:
-        subprocess.run(["termux-tts-speak", text], check=False)
-    face("normal")
+    try:
+        return not HAS_TTS or subprocess.run(["termux-tts-speak", text], check=False).returncode == 0
+    finally:
+        face("normal")
 
 
 def _post(url: str, body: bytes, headers: dict) -> dict:
@@ -279,7 +421,10 @@ def listen_browser() -> str:
             if kind == "eof":
                 raise EOFError
             if kind == "heard":
-                return text.strip()
+                if ACTIVE_TURN is not None:
+                    ACTIVE_TURN.marks.update(text["t"])
+                    ACTIVE_TURN.ear_error = text["error"]
+                return text["text"].strip()
     finally:
         with BROWSER_LOCK:
             BROWSER_READY.clear()
@@ -335,6 +480,7 @@ def record_until_stop(path: Path) -> None:
     try:  # 開始を頼んだ時点から、中断されても必ず停止を頼む (録音は別サービスで続くため)
         deadline = time.monotonic() + REC_LIMIT_S
         # -f のファイルが既にあると録音は始まらない。path は毎回新しい場所を渡すこと
+        mark_turn("record_start_requested")
         started = subprocess.run(
             [*rec, "-f", str(path), "-e", "opus", "-r", "16000", "-c", "1", "-l", str(REC_LIMIT_S)],
             capture_output=True, text=True, check=False, timeout=10,
@@ -346,6 +492,7 @@ def record_until_stop(path: Path) -> None:
                 timeout=max(0, deadline - time.monotonic()))
     finally:
         try:
+            mark_turn("record_stop_requested")
             subprocess.run([*rec, "-q"], capture_output=True, check=False, timeout=10)
         finally:
             face("normal")
@@ -491,11 +638,22 @@ def think(cfg: dict, history: list[dict]) -> str:
 
 
 def main() -> None:
-    global BROWSER_MODE
+    global BROWSER_MODE, TURN_LOG
     port = face_port()
     brain = brain_config()
     listen = ear_config()
     BROWSER_MODE = listen is listen_browser
+    log = TurnLog()
+    TURN_LOG = log
+    try:
+        run_conversation(port, brain, listen, log)
+    finally:
+        TURN_LOG = None
+        log.close()
+
+
+def run_conversation(port: int, brain: dict, listen, log: TurnLog) -> None:
+    global ACTIVE_TURN
     history: list[dict] = []
     start_face_server(port)
     threading.Thread(target=read_stdin, daemon=True).start()
@@ -506,35 +664,66 @@ def main() -> None:
         speak("おはようございます。文字を入力して、エンターを押してください。")
     else:
         speak("おはようございます。画面をタップするか、エンターを押してから話しかけてください。")
+    number = 0
     while True:
+        timing = TurnTiming()
+        ACTIVE_TURN = timing
+        timing.mark("listen_ready")
+        completed = False
+        outcome = "listen_error"
+        user_text = reply = ""
         try:
-            user_text = listen()
-        except (EOFError, KeyboardInterrupt):
-            speak("おつかれさまでした。")
-            return
-        except Exception as exc:  # 録音や音声認識の失敗でもループは止めない
-            speak("ごめんなさい、耳の調子がよくないみたいです。")
-            print(f"(error: {exc})", file=sys.stderr)
-            continue
-        if not user_text:
-            speak("うまく聞き取れませんでした。")
-            continue
-        print(f"🗣  {user_text}")
-        if user_text.rstrip("。").endswith("おわり"):
-            speak("おつかれさまでした。")
-            return
-        # 送るのは「これまでの往復 + 今回の発話」。返事が来てから履歴に確定するので、
-        # 失敗しても履歴は壊れず、切り詰めても先頭は必ず user になる
-        turn = {"role": "user", "content": user_text}
-        try:
-            reply = think(brain, history + [turn])
-        except Exception as exc:  # ネットワーク/APIエラーでもループは止めない
-            speak("ごめんなさい、今ちょっと頭がつながりません。")
-            print(f"(error: {exc})", file=sys.stderr)
-            continue
-        history = (history + [turn, {"role": "assistant", "content": reply}])[-HISTORY_TURNS * 2:]
-        look("NOD")  # 返事の合図にうなずく
-        speak(reply)
+            try:
+                user_text = listen()
+                timing.mark("heard")
+            except (EOFError, KeyboardInterrupt):
+                speak("おつかれさまでした。")
+                return
+            except Exception as exc:  # 録音や音声認識の失敗でもループは止めない
+                completed = True
+                speak("ごめんなさい、耳の調子がよくないみたいです。")
+                print(f"(error: {exc})", file=sys.stderr)
+                continue
+            completed = True
+            if not user_text or timing.ear_error:
+                outcome = "listen_error" if timing.ear_error else "empty_input"
+                speak("うまく聞き取れませんでした。")
+                continue
+            print(f"🗣  {user_text}")
+            if user_text.rstrip("。").endswith("おわり"):
+                outcome = "quit"
+                speak("おつかれさまでした。")
+                return
+            # 返事を得てから履歴に確定する。送信内容と履歴の切り詰め方は従来どおり。
+            turn = {"role": "user", "content": user_text}
+            outcome = "think_error"
+            try:
+                timing.mark("think_start")
+                try:
+                    reply = think(brain, history + [turn])
+                finally:
+                    timing.mark("think_end")
+            except Exception as exc:
+                speak("ごめんなさい、今ちょっと頭がつながりません。")
+                print(f"(error: {exc})", file=sys.stderr)
+                continue
+            history = (history + [turn, {"role": "assistant", "content": reply}])[-HISTORY_TURNS * 2:]
+            look("NOD")
+            outcome = "speak_error"
+            try:
+                timing.mark("speak_start")
+                try:
+                    if speak(reply):
+                        outcome = "ok"
+                finally:
+                    timing.mark("speak_end")
+            except Exception as exc:
+                print(f"(error: {exc})", file=sys.stderr)
+        finally:
+            ACTIVE_TURN = None
+            if completed:
+                number += 1
+                finish_turn(log, timing, number, brain, outcome, user_text, reply)
 
 
 if __name__ == "__main__":

@@ -29,12 +29,14 @@ termux-tts-speak "テストです"
 → 声が出ればTTS OK（日本語の声が出ない場合は、設定 → 言語と入力 → テキスト読み上げ で日本語音声を有効化）
 
 ## 3. エージェント本体を入れる
-- リポジトリの `agent/` にある agent.py と face.html を、端末の同じフォルダに持ってくる（USB転送、または自宅LAN/Tailscale経由のコピー）
-- APIキーは**端末上でのみ**入力する（チャットやメモに貼らない）：
+- リポジトリの `agent/` にある agent.py・face.html・keys.sh を、端末の同じフォルダに持ってくる（USB転送、または自宅LAN/Tailscale経由のコピー）
+- APIキーは**端末上でのみ**入力する（チャットやメモに貼らない）。`keys.sh` は、入力した文字を画面に出さずに環境変数へ入れる：
 ```
-export ANTHROPIC_API_KEY=（自分のキー）
+. ./keys.sh save     # 使うサービスのキーだけ入力（ほかは Enter で飛ばす）。ホームのファイルに自分だけ読める形で保存される
 python agent.py
 ```
+  次回からは `. ./keys.sh load` で読み込める。保存したくなければ `. ./keys.sh`（そのシェルの中だけ）。bash か zsh で読み込むこと（Termux の既定は bash）。
+  `export ANTHROPIC_API_KEY=…` と直接打ってもよいが、キーが画面と履歴に残る
 - Chrome で http://127.0.0.1:8765/ を開く → 顔をタップ → 話す → Claude が短く返事して読み上げ、まで一周したら MVP 完了
   （初回は Chrome がマイクの許可を求める。聞き取りにはネット接続が要る）
 
@@ -110,7 +112,26 @@ AGENT_EAR=browser AGENT_BRAIN=local AGENT_MODEL=test \
   AGENT_BRAIN_URL=http://127.0.0.1:11434/v1/chat/completions python agent.py
 ```
 
-## 5. うまくいかないとき
+## 5. 速さを測る
+`AGENT_LOG` にファイルの場所を指定すると、1 往復ごとに各段の所要時間を 1 行の JSON で追記する。発話と返事の本文は書かない（`AGENT_LOG_TEXT=1` のときだけ書く）。
+```
+AGENT_LOG=turns.jsonl AGENT_CASE=baseline python agent.py
+```
+- `AGENT_CASE` は、あとで見分けるための実験ラベル（例：`baseline`、`stream`）。集計は (ラベル, 耳, 頭脳, モデル, 読み上げ) の組ごとに分かれる
+- 端末にも毎往復 1 行出る：`(聞き取り結果まで 0.3s / 考える 1.9s / 読み上げ要求まで 2.2s)`
+- 測っている区間と、その限界：
+  - 「話し終わり」は、Chrome が話し終わりを**通知**した時刻。実際に声が止まった時刻より遅れる。耳が `browser` のときだけ取れる
+  - 「読み上げ要求」は、読み上げコマンドを呼んだ時刻。実際に音が出始めた時刻ではない
+  - 取れなかった区間は記録しない（0 で埋めたり、別の起点で代用したりしない）
+- PC に取り出して表にする（USB デバッグが有効なとき）：
+```
+adb forward tcp:18765 tcp:8765
+# agent.py は自分のアドレス宛ての要求だけ受けるので、Host を合わせる。-f は、拒否されたときにエラーページを保存しないため
+curl -fsS -H 'Host: 127.0.0.1:8765' http://127.0.0.1:18765/log > turns.jsonl      # その起動で書いた行だけが返る
+python3 tools/latency_report.py turns.jsonl            # 構成ごとの中央値 / 90 パーセンタイルの表 (Markdown)
+```
+
+## 6. うまくいかないとき
 - 音声認識が空振りする：静かな場所で、端末から30cmくらいで話す。顔ページの下に「音声認識: not-allowed」と出たら Chrome のマイクの許可、
   「network」と出たらネット接続を確認
 - TTSが英語になる：テキスト読み上げの優先エンジンと言語を日本語に
