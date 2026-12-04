@@ -198,7 +198,7 @@
     },
     {
       "name": "ear_pin_hole_d",
-      "expr": "8.0 mm",
+      "expr": "8.2 mm",
       "unit": "mm",
       "model": false
     },
@@ -518,7 +518,7 @@
     },
     {
       "name": "pocket_l",
-      "expr": "22.8 mm",
+      "expr": "23.0 mm",
       "unit": "mm",
       "model": false
     },
@@ -530,7 +530,7 @@
     },
     {
       "name": "pocket_w",
-      "expr": "12.4 mm",
+      "expr": "12.6 mm",
       "unit": "mm",
       "model": false
     },
@@ -1424,9 +1424,9 @@
     },
     {
       "name": "horn_pocket_clr",
-      "expr": "0.3 mm",
+      "expr": "0.4 mm",
       "unit": "mm",
-      "comment": "ホーンの形の座ぐりの隙間 (片側)",
+      "comment": "ホーンの形の座ぐりの隙間 (片側)。緩めに作り、ガタが気になればテープかホットボンドで詰める",
       "model": false
     },
     {
@@ -1647,6 +1647,13 @@
       "expr": "(horn_arm_root_w / 2 + 0) * cos(clip_arm_ang)",
       "unit": "mm",
       "model": true
+    },
+    {
+      "name": "pin_grip_d",
+      "expr": "8.2 mm",
+      "unit": "mm",
+      "comment": "ピンの、左の耳の穴に入る部分の径 (段付き)。耳の穴 ear_pin_hole_d と同じ径から始め、緩ければ太く・キツければ細くして、ピンだけ刷り直す。先の pin_d は横蓋の穴で回る",
+      "model": false
     }
   ],
   "features": [
@@ -3526,22 +3533,22 @@
           },
           {
             "id": "l1.start",
-            "pos": [-1.0, 2.8],
+            "pos": [-1.0, 2.9],
             "fixed": false
           },
           {
             "id": "l1.end",
-            "pos": [14.1, 2.3],
+            "pos": [14.1, 2.4],
             "fixed": false
           },
           {
             "id": "l2.end",
-            "pos": [14.1, -2.3],
+            "pos": [14.1, -2.4],
             "fixed": false
           },
           {
             "id": "l3.end",
-            "pos": [-1.0, -2.8],
+            "pos": [-1.0, -2.9],
             "fixed": false
           }
         ],
@@ -3589,7 +3596,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 1,
-            "value": 2.8,
+            "value": 2.9,
             "param": "d376"
           },
           {
@@ -3605,7 +3612,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 2,
-            "value": 2.3,
+            "value": 2.4,
             "param": "d378"
           },
           {
@@ -3621,7 +3628,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 3,
-            "value": 2.3,
+            "value": 2.4,
             "param": "d380"
           },
           {
@@ -3637,7 +3644,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 4,
-            "value": 2.8,
+            "value": 2.9,
             "param": "d382"
           }
         ],
@@ -5351,22 +5358,22 @@
           },
           {
             "id": "l1.start",
-            "pos": [-2.424871130596428, 1.4000000000000001],
+            "pos": [-2.5114736709748717, 1.4500000000000002],
             "fixed": false
           },
           {
             "id": "l1.end",
-            "pos": [5.058141571295793, 13.360958193360585],
+            "pos": [4.971539030917349, 13.410958193360585],
             "fixed": false
           },
           {
             "id": "l2.end",
-            "pos": [9.04185842870421, 11.060958193360584],
+            "pos": [9.128460969082655, 11.010958193360583],
             "fixed": false
           },
           {
             "id": "l3.end",
-            "pos": [2.424871130596428, -1.4000000000000001],
+            "pos": [2.5114736709748717, -1.4500000000000002],
             "fixed": false
           }
         ],
@@ -5406,7 +5413,7 @@
             "type": "distance_x",
             "p": 0,
             "q": 1,
-            "value": 2.424871130596428,
+            "value": 2.5114736709748717,
             "param": "d107"
           },
           {
@@ -5414,7 +5421,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 1,
-            "value": 1.4000000000000001,
+            "value": 1.4500000000000002,
             "param": "d108"
           },
           {
@@ -5422,7 +5429,7 @@
             "type": "distance_x",
             "p": 0,
             "q": 2,
-            "value": 5.058141571295793,
+            "value": 4.971539030917349,
             "param": "d109"
           },
           {
@@ -5430,7 +5437,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 2,
-            "value": 13.360958193360585,
+            "value": 13.410958193360585,
             "param": "d110"
           },
           {
@@ -5438,7 +5445,7 @@
             "type": "distance_x",
             "p": 0,
             "q": 3,
-            "value": 9.04185842870421,
+            "value": 9.128460969082655,
             "param": "d111"
           },
           {
@@ -5446,7 +5453,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 3,
-            "value": 11.060958193360584,
+            "value": 11.010958193360583,
             "param": "d388"
           },
           {
@@ -5454,7 +5461,7 @@
             "type": "distance_x",
             "p": 0,
             "q": 4,
-            "value": 2.424871130596428,
+            "value": 2.5114736709748717,
             "param": "d389"
           },
           {
@@ -5462,7 +5469,7 @@
             "type": "distance_y",
             "p": 0,
             "q": 4,
-            "value": 1.4000000000000001,
+            "value": 1.4500000000000002,
             "param": "d390"
           }
         ],
@@ -5784,6 +5791,24 @@
       "axis": [1.0, 0.0, 0.0],
       "radius": "(pin_d) / 2",
       "height": "pin_len",
+      "operation": "join"
+    },
+    {
+      "id": 200,
+      "name": "ピン 耳に入る部分",
+      "suppressed": false,
+      "param_names": [
+        "d408",
+        "d409"
+      ],
+      "participants": [
+        "PivotPin"
+      ],
+      "type": "cylinder",
+      "base": [0.0, 0.0, 0.0],
+      "axis": [1.0, 0.0, 0.0],
+      "radius": "(pin_grip_d) / 2",
+      "height": "ear_t - 0.5",
       "operation": "join"
     },
     {
@@ -7030,7 +7055,7 @@
       ]
     }
   ],
-  "next_id": 200,
+  "next_id": 201,
   "next_component_color_index": 0,
   "browser_groups": [
     {
@@ -7275,7 +7300,7 @@
       "id": 158,
       "name": "ピン",
       "parent": null,
-      "features": [117, 118, 119, 120]
+      "features": [117, 118, 200, 119, 120]
     },
     {
       "id": 159,

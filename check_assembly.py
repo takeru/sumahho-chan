@@ -30,7 +30,7 @@ PROBE_LIMIT = 0.0  # probe は、実体の 0.01mm³ 許容を適用せず正の�
 VOLUME_RTOL = 1e-4
 CLEARANCE_QUERY = 8.0   # これより離れたペアは「8mm 以上」とだけ分かる
 WORKERS = 4
-PIVOT_FIT = 0.3  # 左の耳の穴とピンの直径差の上限 (これより緩いと圧入にならない)
+PIVOT_FIT = 0.3  # 左の耳の穴とピンの直径差の上限 (ピンは接着で止める。これより緩いとピンが傾く)
 PRINTED = {p['body']: name for name, p in B.PLACEMENTS.items()}
 # 設計のボディの動き (base=固定 / pan=パンで回る / tilt=チルトでも回る)。ブラウザのフォルダ分けとは関係なく、ここで決める
 MOTION = {p['body']: p['group'] for p in B.PLACEMENTS.values()}
@@ -353,7 +353,7 @@ def probes():
                        cylinder('PinEngage', [B.COVER_X0 - 1, 0, 0], 2 * r_in, 4.5, 'X', 'cut')] + place('PinEngage', B.AX),
                       math.pi * (r_out ** 2 - r_in ** 2) * 2.5 * 0.999))
     rows.append(Probe('PinGrip', 'hit', ('Clip',),
-                      [cylinder('PinGrip', [B.EAR_L_X0, 0, 0], D['pin_d']+PIVOT_FIT, D['ear_t'], 'X')] + place('PinGrip', B.AX)))
+                      [cylinder('PinGrip', [B.EAR_L_X0, 0, 0], D['pin_grip_d']+PIVOT_FIT, D['ear_t'], 'X')] + place('PinGrip', B.AX)))
     # 肉が残っていること (アプリで形を直接直したときの見張り): 箱の中がすべて部品の材料で埋まっている
     wall = B.NECK_X1 - B.POCKET_X1 - 0.1                 # 首の右の壁 (サーボポケットの奥と首の右面の間)。ボスのだるま形の長穴を避けた高さで見る
     slot_low = -(SV['boss_len'] - SV['boss_d']) - (SV['boss_d'] + D['boss_slot_clr']) / 2
