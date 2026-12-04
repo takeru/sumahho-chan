@@ -111,7 +111,7 @@ COVER_X1, COVER_X0, EAR_L_X1, EAR_L_X0 = V["cover_x1"], V["cover_x0"], V["ear_l_
 NECK_X1, POCKET_X1, FLANGE_HALF, NECK_TOP, NECK_LEN = V["neck_x1"], V["pocket_x1"], V["flange_half"], V["neck_top"], V["neck_len"]
 JAW_IN, JAW_OUT, CLIP_Y0, CLIP_Y1, CLIP_Z0 = V["jaw_in"], V["jaw_out"], V["clip_y0"], V["clip_y1"], V["clip_z0"]
 FOOT_Y0, FOOT_Y1, FOOT_X0, FOOT_X1 = V["foot_y0"], V["foot_y1"], V["foot_x0"], V["foot_x1"]
-FOOT_SCREWS = [((FOOT_X0 + COVER_X0) / 2, (FOOT_Y0 + FOOT_Y1) / 2), ((NECK_X1 + FOOT_X1) / 2, (FOOT_Y0 + FOOT_Y1) / 2)]
+FOOT_SCREWS = [(V["neck_bolt_x1"], V["neck_bolt_y"]), (V["neck_bolt_x2"], V["neck_bolt_y"])]   # 首をデッキに留める M3 (デッキの裏から真上へ)
 WIRE_X, WIRE_EXIT_Y = V["wire_x"], V["wire_exit_y"]
 
 # ---- 部品の対応 (設計のボディ名、書き出すファイル名、動きのグループ、ローカル原点の組立の位置) ----
@@ -133,7 +133,7 @@ PRINT_POSES = {
     "base-shell": ("X", 180),     # 天面を下 (逆さ)
     "bottom-plate": None,         # 下面を下
     "pan-deck": ("X", 180),       # 上面を下
-    "neck": None,                 # 足を下。首は 20° 傾いて立つ
+    "neck": ("Y", 90),            # 右面 (+X、ボスの穴の側) を下に寝かせる。ポケット・線の溝・ナットの横穴が上を向き、前後の曲げに強い層の向き
     "neck-cover": ("Y", -90),     # 外面 (-X) を下、舌が上
     "clip": ("X", 180),           # 上端を下 (逆さ)。バーと顎の上端がベッドに着き、耳の斜めの辺はサポートなし
     "pivot-pin": ("Y", -90),      # 頭の外面 (-X) を下、軸が上
