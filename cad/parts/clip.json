@@ -1,0 +1,551 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "body_name": "Clip",
+    "corner": [
+     -33.7,
+     12.5,
+     16.0
+    ],
+    "height": 24.0,
+    "length": 67.4,
+    "width": 3.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     31.2,
+     12.5,
+     -18.0
+    ],
+    "height": 58.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ],
+    "width": 14.8
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     28.7,
+     25.8,
+     -18.0
+    ],
+    "height": 58.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     25.0,
+     12.5,
+     -18.0
+    ],
+    "height": 2.0,
+    "length": 6.2,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ],
+    "width": 14.8
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      18.75,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -12.0,
+      0.0
+     ],
+     [
+      16.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      16.0,
+      0.0
+     ],
+     [
+      16.0,
+      40.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      16.0,
+      40.0
+     ],
+     [
+      12.5,
+      40.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      12.5,
+      40.0
+     ],
+     [
+      -12.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     18.75,
+     0.0,
+     0.0
+    ],
+    "diameter": 24.0,
+    "height": 6.0,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -33.7,
+     12.5,
+     -18.0
+    ],
+    "height": 58.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ],
+    "width": 14.8
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -31.2,
+     25.8,
+     -18.0
+    ],
+    "height": 58.0,
+    "length": 2.5,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ],
+    "width": 1.5
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -31.2,
+     12.5,
+     -18.0
+    ],
+    "height": 2.0,
+    "length": 6.2,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ],
+    "width": 14.8
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      -24.75,
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -12.0,
+      0.0
+     ],
+     [
+      16.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      16.0,
+      0.0
+     ],
+     [
+      16.0,
+      40.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      16.0,
+      40.0
+     ],
+     [
+      12.5,
+      40.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      12.5,
+      40.0
+     ],
+     [
+      -12.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -24.75,
+     0.0,
+     0.0
+    ],
+    "diameter": 24.0,
+    "height": 6.0,
+    "operation": "join",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     17.75,
+     0.0,
+     0.0
+    ],
+    "diameter": 21.0,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     17.75,
+     0.0,
+     0.0
+    ],
+    "diameter": 7.0,
+    "height": 8.0,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     -25.75,
+     0.0,
+     0.0
+    ],
+    "diameter": 8.0,
+    "height": 8.0,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     21.75,
+     8.0,
+     0.0
+    ],
+    "diameter": 2.3,
+    "height": 4.0,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     21.75,
+     -8.0,
+     0.0
+    ],
+    "diameter": 2.3,
+    "height": 4.0,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     21.75,
+     0.0,
+     8.0
+    ],
+    "diameter": 2.3,
+    "height": 4.0,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "axis": "X",
+    "base": [
+     21.75,
+     0.0,
+     -8.0
+    ],
+    "diameter": 2.3,
+    "height": 4.0,
+    "operation": "cut",
+    "targets": [
+     "Clip"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Clip",
+    "edges": [
+     [
+      33.7,
+      12.5,
+      11.0
+     ],
+     [
+      33.7,
+      27.3,
+      11.0
+     ],
+     [
+      -33.7,
+      12.5,
+      11.0
+     ],
+     [
+      -33.7,
+      27.3,
+      11.0
+     ]
+    ],
+    "radius": 1.5
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Clip",
+    "edges": [
+     [
+      33.7,
+      19.9,
+      -18.0
+     ],
+     [
+      -33.7,
+      19.9,
+      -18.0
+     ]
+    ],
+    "radius": 1.5
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Clip",
+    "edges": [
+     [
+      28.7,
+      25.8,
+      11.0
+     ],
+     [
+      -28.7,
+      25.8,
+      11.0
+     ]
+    ],
+    "radius": 0.5
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Clip",
+    "edges": [
+     [
+      24.75,
+      0.0,
+      -12.0
+     ],
+     [
+      -24.75,
+      0.0,
+      -12.0
+     ]
+    ],
+    "radius": 1
+   }
+  }
+ ]
+}

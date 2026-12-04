@@ -113,8 +113,8 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     39.0,
-     11.0,
+     -18.25,
+     -34.54,
      2.0
     ],
     "diameter": 2.6,
@@ -129,8 +129,8 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     47.0,
-     -4.0,
+     20.75,
+     -34.54,
      2.0
     ],
     "diameter": 2.6,
@@ -145,40 +145,8 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     -39.0,
-     11.0,
-     2.0
-    ],
-    "diameter": 2.6,
-    "height": 6.0,
-    "operation": "cut",
-    "targets": [
-     "PanDeck"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "base": [
-     -47.0,
-     -4.0,
-     2.0
-    ],
-    "diameter": 2.6,
-    "height": 6.0,
-    "operation": "cut",
-    "targets": [
-     "PanDeck"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "base": [
-     -39.0,
-     -11.0,
+     -8.5,
+     -36.76,
      -2.0
     ],
     "diameter": 9.0,
@@ -193,17 +161,17 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     -40.0,
-     -13.5,
-     0.0
+     -11.0,
+     -36.76,
+     -1.0
     ],
-    "height": 2.5,
-    "length": 27.0,
+    "height": 3.5,
+    "length": 5.0,
     "operation": "cut",
     "targets": [
      "PanDeck"
     ],
-    "width": 5.0
+    "width": 27.0
    }
   },
   {
