@@ -23,7 +23,7 @@
 | `agent/` | スマホで動かすソフト。`agent.py`（会話ループ）と `face.html`（顔）の 2 ファイルを端末の同じフォルダに置けば動く |
 | `neck/` | 首のファームウェア（ATOM 用の Arduino スケッチ） |
 | `tests/` | `agent.py` のテスト（偽の HTTP サーバと偽の Termux コマンドを使うので、PC だけで動く） |
-| `tools/` | 確認用の道具。`fake_brain.py` は決まった返事を返す頭脳で、API キーなしで経路を確かめられる |
+| `tools/` | 確認用の道具。`fake_brain.py` は決まった返事を返す頭脳で、API キーなしで経路を確かめられる。`latency_report.py` は往復ごとの所要時間のログを構成ごとの表にまとめる。`neck_serial.py` は PC から USB シリアルで首にコマンドを送る（スマホなしでのサーボの動作確認用） |
 | ルート直下と `cad/` | 機構の設計（`params.json`、`build.py`、`check_assembly.py`、シミュレーターなど。下の CAD の節） |
 | `docs/` | 開発日記（GitHub Pages） |
 
@@ -76,7 +76,9 @@ GitHub `ledalert/cadmodel-sg90`)。第三者のモデルファイル自体は再
 - **実機で確認済み** (2026-11-29、Rakuten Hand P710 / Android 10 と ATOM Matrix):
   端末セットアップ、ファームウェアのコンパイルと書き込み、顔のタップ → 日本語の聞き取り → 返事 → BLE で首へコマンド、まで。
   頭脳は確認用のサーバで代用した
-- **未確認**: 本物の頭脳の API と AmiVoice の耳、Motion Base をつないだサーボの動き、部品の印刷・組み立て
+- **実機で確認済み** (2026-12-05、ATOM Matrix にサーボ 1 個を直結): パンの出力 (G22) で 10〜170 度、チルトの出力 (G19) で 40〜140 度の往復。
+  指令は PC から USB シリアルで送った
+- **未確認**: 本物の頭脳の API と AmiVoice の耳、サーボ 2 個を同時につないだ動き、Motion Base 経由、部品の印刷・組み立て
 
 ## ライセンス
 

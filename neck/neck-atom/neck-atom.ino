@@ -27,7 +27,8 @@
  * コンパイル (リポジトリのルートで):
  *   arduino-cli compile --fqbn esp32:esp32:m5stack_atom neck/neck-atom
  *
- * コマンド (改行区切り。NECK.md のコマンド一覧を参照):
+ * コマンド (改行区切り。NECK.md のコマンド一覧を参照)。
+ * BLE のほか、USB シリアル (115200bps) からも同じものを受ける:
  *   PAN <0-180> / TILT <40-140> / LOOK <pan> <tilt> / CENTER /
  *   NOD / SHAKE / SWAY ON|OFF
  *
@@ -133,6 +134,9 @@ volatile bool justConnected = false;
 const size_t RX_MAX = 64;  // 1 回の書き込みで受ける最大バイト数
 MessageBufferHandle_t rxMsgs = nullptr;
 String rxBuffer = "";  // loop() だけが触る
+String serialLine = "";  // USB シリアルから届いた、改行までの文字
+bool serialOverflow = false;  // いまの行が長すぎた (改行まで読み捨てて、行ごと捨てる)
+bool reportArrival = false;   // コマンドを受けたあと、目標に着いたら Serial に知らせる
 
 int clampPan(int v) { return min(PAN_MAX, max(PAN_MIN, v)); }
 int clampTilt(int v) { return min(TILT_MAX, max(TILT_MIN, v)); }
@@ -240,6 +244,8 @@ void handleCommand(String line) {
   } else if (cmd == "SWAY") {
     swayOn = rest.startsWith("ON");
   }
+  Serial.printf("neck: target pan=%d tilt=%d\n", panTarget, tiltTarget);
+  reportArrival = true;
   notifyStatus();
 }
 
@@ -327,6 +333,20 @@ void loop() {
     rxBuffer = rxBuffer.substring(nl + 1);
     handleCommand(line);
   }
+  // USB シリアルからも同じコマンドを受ける (スマホなしでの動作確認用)
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n' || c == '\r') {
+      if (serialOverflow) Serial.println("neck: 長すぎる行を捨てた");
+      else if (serialLine.length() > 0) handleCommand(serialLine);
+      serialLine = "";
+      serialOverflow = false;
+    } else if (serialLine.length() < RX_MAX) {
+      serialLine += c;
+    } else {
+      serialOverflow = true;  // 途中で切った命令を実行しない
+    }
+  }
   drawNeck();
   if (justConnected) {  // 接続の挨拶にうなずく
     justConnected = false;
@@ -362,4 +382,9 @@ void loop() {
   if (tiltNow < tiltTarget) tiltNow = min(tiltTarget, tiltNow + 1);
   if (tiltNow > tiltTarget) tiltNow = max(tiltTarget, tiltNow - 1);
   writeServos();
+  // コマンドのあと、ジェスチャも終わって目標に着いたら知らせる (指令の上での到着。サーボの実位置は測っていない)
+  if (reportArrival && gesture == 0 && panNow == panTarget && tiltNow == tiltTarget) {
+    reportArrival = false;
+    Serial.printf("neck: at pan=%d tilt=%d\n", panNow, tiltNow);
+  }
 }
