@@ -4,7 +4,7 @@
 # ///
 """印刷部品の CAD 形状を showcase / simulator で描けるメッシュにする (build.py から uv run で呼ぶ)
 
-cad/parts/*.stl (build.py が SolidCraft で書いたもの) を読み、組立の位置に置き、
+cad/parts/*.stl (build.py が設計 cad/sumahho.json から書いた、組立の座標のもの) を読み、
 二次誤差メトリクスの間引き (fast-simplification) で三角形を減らして viewer-mesh.js に書く。
 ビューアの座標は x=右・y=上・z=前 (CAD の X, Z, Y)。チルト部品はチルト軸が原点。
 """
@@ -38,8 +38,7 @@ def read_stl(path):
 
 def to_viewer(name, verts, faces):
     p = B.PLACEMENTS[name]
-    off = np.array(p["at"], dtype=float) - (np.array(B.AX) if p["group"] == "tilt" else 0)
-    v = verts + off
+    v = verts - (np.array(B.AX, dtype=float) if p["group"] == "tilt" else 0)   # STL は組立の座標。チルト部品だけ軸を原点に
     v = v[:, [0, 2, 1]]                          # CAD (X, Y, Z) -> ビューア (x, y=上, z=前)
     return v, faces[:, ::-1].copy(), p["group"]  # 軸を入れ替えると左右が反転するので巻き順を戻す (外向き法線を保つ)
 

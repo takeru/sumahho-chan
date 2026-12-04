@@ -28,31 +28,41 @@
 
 ## CAD
 
-寸法の正本は `params.json`。`build.py` を実行すると、CAD の JSON と STL・
-シミュレーター・部品表・MECHANISM.md の主要寸法表・機構図が全部生成され、最後に組立チェックが走る。
-寸法を変えるときは `params.json` だけを直して再実行する（生成物を手で直さない）。
+形と寸法の正本は SolidCraft の設計 `cad/sumahho.json`。印刷部品 7 点（土台シェル / 底板 / パンデッキ / 首 / 首の横蓋 / クリップ / ピン）、
+購入品のダミー（サーボ・ホーン・スマホ・ATOM・Motion Base など）、サーボポケットのフィットゲージが 1 つの設計に入っている。
+寸法はすべてユーザパラメータ（約 220 個）で、部品の機能は式でパラメータを参照する。
+
+**直し方**
+- SolidCraft アプリで `cad/sumahho.json` を開き、パラメータ（Change Parameters）を変えるか、機能を直接直して保存する。`.json` のまま保存され、git の差分で何が変わったか読める。
+- CLI でも同じことができる: `solidcraft-cli run 変更.json --in cad/sumahho.json --save cad/sumahho.json`（`parameters.change` などのコマンドを並べた JSON）。
+- 直したら `python3 build.py` で書き出しと組立チェックをする。
+
+パラメータの名前: 設計寸法はそのまま（`axis_h`、`jaw_t` など）、スマホは `phone_`、サーボは `sv_`、Motion Base は `mb_`、ATOM は `atom_`、ゲージは `gauge_` が付く。
+`deck_top` や `jaw_in` のような派生値も式のパラメータとして入っているので、アプリの Parameters で値と式が見える。
+ボディはブラウザで「首から上」「首より下」「ゲージ」のグループに、機能は部品ごとの履歴のフォルダに分けてある。
+
+`build.py` は設計を読むだけで、変えない。書き出すものは:
+- `cad/parts/*.stl`（印刷部品、組立の座標）と `cad/print/*.stl`（印刷の向き。刷るのはこちら、MECHANISM.md「印刷の向き」）。STL は生成物なのでリポジトリに含めない
+- シミュレーター・showcase の寸法と部品表、MECHANISM.md の主要寸法表、機構図、ビューア用のメッシュ（`viewer-mesh.js`）
 
 ```sh
-python3 build.py              # 生成 + 組立チェック
-python3 build.py --no-check   # 生成だけ
+python3 build.py              # 書き出し + 組立チェック
+python3 build.py --no-check   # 書き出しだけ
 python3 check_assembly.py     # 組立チェックだけ
 ```
 
-[SolidCraft](https://github.com/tangency-labs/solidcraft) の CLI（`solidcraft-cli` 0.44.1 で確認）が必要。
-PATH にあればそれを使い、別の場所なら環境変数 `SOLIDCRAFT` で指定する。
-ビューア用のメッシュ（`viewer-mesh.js`）は `viewer_mesh.py` が三角形を間引いて作る。numpy と fast-simplification を使うので、`build.py` が `uv run` で呼ぶ（uv がなければ前回のメッシュのまま）。
+[SolidCraft](https://github.com/tangency-labs/solidcraft) のアプリが必要（0.54.1 で確認）。CLI はアプリに入っているもの（`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`）だけを使う。
+アプリで開くファイルと版を揃えるため。
+ビューア用のメッシュは `viewer_mesh.py` が三角形を間引いて作る。numpy と fast-simplification を使うので、`build.py` が `uv run` で呼ぶ（uv がなければ前回のメッシュのまま）。
 
-- `cad/fit-gauge-servo.json` — サーボポケットのクリアランス確認ゲージ（生成物）
-- `cad/parts/*.json` — 印刷部品 7 点：土台シェル / 底板 / パンデッキ / 首 / 首の横蓋 / クリップ / ピン（生成物）
-- `check_assembly.py` — 部品と購入品のダミーを組立位置に並べ、干渉・隙間・ネジやサーボの通り道・浮いた塊を確認する（MECHANISM.md §8）
+- `check_assembly.py` — 設計にパン・チルトの姿勢と probe を足して、干渉・隙間・ネジやサーボの通り道・スマホの保持・浮いた塊・寸法どうしの条件を確認する（MECHANISM.md §8）。設計は保存しない
 
-STL と `.sc` は `build.py` が `cad/` に出力する（生成物なのでリポジトリには含めていない）。
-組立の全体は `cad/assembly.sc` で、SolidCraft アプリで開ける。ボディは首から上と首より下に分け、その中を部品のまとまりごとのグループにしてある（`build.py` の `ASSEMBLY_GROUPS`）。アプリで直しても次の生成で上書きされるので、形は `params.json` と `build.py` で変える。
-組立の座標の STL は `cad/parts/`、印刷の向きに回した STL は `cad/print/` に出る。刷るのは `cad/print/` のほう（MECHANISM.md「印刷の向き」）。プレビュー画像は:
-
-```sh
-solidcraft-cli snapshot cad/parts/base-shell.json --out base-shell.png --view iso
-```
+**知っておくこと**
+- 辺の丸め・面取りは、作ったときの辺を面の名前で覚えている。パラメータを変えて形のつながり方（位相）が変わると「選び直して」と失敗するので、アプリでその機能の辺を選び直す。
+  2026-12-04 時点で、スマホの幅・厚み、顎・耳の厚み、サーボポケット、首の傾き（15° まで）、足の厚みなどは変えても組み直せる。
+  土台の直径（`base_d`）は、柱の位置 `shell_boss_r` と底板の直径 `plate_d` も合わせて変えないと位相が変わる。
+  軸の高さ・前後位置や首の太さを大きく変えると「首 足の上の縁」の丸めが入らなくなる（移行前の生成スクリプトでも同じ）。
+- 設計の `.json` をアプリで保存すると、隣に `.bak` ができる（無視している）。
 
 サーボ寸法は実在モデルの測定に基づく (出典: Printables の SG90 モデル、
 GitHub `ledalert/cadmodel-sg90`)。第三者のモデルファイル自体は再配布しないため

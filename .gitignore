@@ -2,6 +2,6 @@
 cad/**/*.stl
 cad/**/*.sc
 # SolidCraft アプリが開いている間に置くロックファイル
-cad/**/.~*.lock
+**/.~*.lock
 *.bak
 __pycache__/
