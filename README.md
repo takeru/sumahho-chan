@@ -11,7 +11,7 @@
 - **頭脳**: 楽天ハンド (P710) + Termux + Python (`agent.py`)
   - 聞く: Android の音声認識 / 考える: Claude API / 話す: Android TTS
   - 顔は単一HTMLのフルスクリーンUI (`face.html`)、意図キュー経由で首と連動
-- **首**: ATOM Lite + ATOMIC Motion Base v1.2 + サーボ×2 (パン: SG90 / チルト: MG90S)
+- **首**: ATOM Lite + ATOMIC Motion Base v1.2 + サーボ×2 (パン・チルトとも SG90 互換)
   - ファームウェア `neck-atom/neck-atom.ino` は BLE UART ペリフェラル (名前: HandAgent-Neck)
   - 旧案の MakeCode 版は `neck-microbit.ts`
 - **土台**: Ø104 の円形ベースにスタックとパンサーボを内蔵 (全高 約202mm)

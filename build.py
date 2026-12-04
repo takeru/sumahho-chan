@@ -281,7 +281,7 @@ def build_cheek(left):
 
 def lid_screws():
     """裏蓋のネジ位置 (X, Z)。ポケットの上下、実体が残っている所"""
-    pz0, pz1 = TILT_ZC - (SV["body_l"] + D["pocket_clr"]) / 2, TILT_ZC + (SV["body_l"] + D["pocket_clr"]) / 2
+    pz0, pz1 = TILT_ZC - D["pocket_l"] / 2, TILT_ZC + D["pocket_l"] / 2
     return [(D["lid_screw_x"], pz1 + D["lid_screw_off"]), (D["lid_screw_x"], pz0 - D["lid_screw_off"])]
 
 
@@ -293,8 +293,8 @@ def lid_outline():
 
 def build_back_box():
     w2, back = D["box_w"] / 2, -D["box_back"]
-    half_l, half_w = (SV["body_l"] + D["pocket_clr"]) / 2, (SV["body_w"] + D["pocket_clr"]) / 2
-    px0, px1 = TILT_BODY_X0 - D["servo_wire_space"], TILT_BODY_X1 + D["pocket_clr"] / 2
+    half_l, half_w = D["pocket_l"] / 2, D["pocket_w"] / 2          # 内寸はフィットゲージの嵌合試験で選んだ CAD 寸法 (サーボ寸法 + 隙間ではない)
+    px0, px1 = TILT_BODY_X0 - D["servo_wire_space"], TILT_BODY_X1 + D["pocket_top_clr"]
     fl_half = (SV["flange_l"] + D["recess_clr"]) / 2
     boss_d = SV["boss_d"] + D["boss_slot_clr"]
     nw, cw, ch = D["plug_notch_w"], D["charge_ch_w"], D["servo_ch_h"]
@@ -370,8 +370,8 @@ def build_pivot_pin():
 
 def build_gauge():
     cmds = [box("FitGauge", [0, 0, 0], [G["l"], G["w"], G["t"]])]
-    for cx, clr in zip(G["centers"], G["clearances"]):
-        sl, sw = SV["body_l"] + clr, SV["body_w"] + clr           # CAD のポケット (ボディ + pocket_clr) と同じ基準
+    for cx, off in zip(G["centers"], G["offsets"]):
+        sl, sw = D["pocket_l"] + off, D["pocket_w"] + off         # 採用したポケットの内寸のまわりを振る
         cmds.append(box(corner=[cx - sl / 2, (G["w"] - sw) / 2, -2], size=[sl, sw, 10], op="cut"))
     return script("FitGauge", cmds)
 
@@ -656,9 +656,9 @@ def inject_md(meta, drv):
         ("スマホの保持", f"アーム内幅 {fmt_dim(2 * ARM_IN)}（側面の隙間 {drv['phone_side_clr']}mm ずつ）、前爪 {D['claw_w']}mm、頬板との隙間 {D['cheek_clr']}mm"),
         ("全体の高さ", f"約 {drv['total_height']}mm"),
         ("可動部質量", f"{drv['moving_mass_g']}g（スマホ {PH['mass_g']} + ホルダ系 {D['holder_mass_g']}）"),
-        ("チルト保持トルク（45°・最悪）", f"{drv['torque45']} kg·cm（MG90S {SV['torque_mg90s']} に対して約 {round(SV['torque_mg90s'] / drv['torque45'], 1)} 倍の余裕）"),
+        ("チルト保持トルク（45°・最悪）", f"{drv['torque45']} kg·cm（SG90 の公称 {SV['torque_sg90']} に対して約 {round(SV['torque_sg90'] / drv['torque45'], 1)} 倍）"),
         ("土台内の隙間", f"スタック⇔フランジ {drv['gap_flange_mm']}mm / スタック角⇔内壁 {drv['gap_corner_mm']}mm / スタック上面⇔天面 {drv['gap_top_mm']}mm"),
-        ("サーボポケットのクリアランス", f"+{D['pocket_clr']}mm（仮。フィットゲージの実測で確定する）"),
+        ("サーボポケットの内寸", f"{D['pocket_l']}×{D['pocket_w']}（2026-11-19 のフィットゲージで SG90 互換サーボに合わせて決めた。深さ方向の余裕 {D['pocket_top_clr']} は未確認）"),
     ]
     table = "\n".join(f"| {k} | {v} |" for k, v in rows)
     vols = "、".join(f"{n} {meta[n]['vol']}cm³" for n in PART_BUILDERS)
