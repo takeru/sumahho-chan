@@ -215,14 +215,8 @@
       "model": false
     },
     {
-      "name": "flange_slot_clr",
-      "expr": "0.3 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
       "name": "flange_z",
-      "expr": "25.25 mm",
+      "expr": "shell_top + pan_gap - pan_seat_h + horn_pocket_depth - (horn_top_from_bottom - sv_flange_from_bottom)",
       "unit": "mm",
       "model": false
     },
@@ -301,19 +295,13 @@
     },
     {
       "name": "hook_x_in",
-      "expr": "25 mm",
+      "expr": "25.5 mm",
       "unit": "mm",
       "model": false
     },
     {
       "name": "horn_access_d",
       "expr": "5.5 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "horn_cb_d",
-      "expr": "21 mm",
       "unit": "mm",
       "model": false
     },
@@ -325,25 +313,13 @@
     },
     {
       "name": "horn_h",
-      "expr": "4.0 mm",
+      "expr": "3.6 mm",
       "unit": "mm",
       "model": false
     },
     {
       "name": "horn_hole_d",
       "expr": "1.7 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "horn_hole_r",
-      "expr": "10 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "horn_pilot_r",
-      "expr": "8 mm",
       "unit": "mm",
       "model": false
     },
@@ -361,7 +337,7 @@
     },
     {
       "name": "horn_top_above_tip",
-      "expr": "1.0 mm",
+      "expr": "horn_top_from_bottom - sv_shaft_tip",
       "unit": "mm",
       "model": false
     },
@@ -373,7 +349,7 @@
     },
     {
       "name": "hub_d",
-      "expr": "30 mm",
+      "expr": "36 mm",
       "unit": "mm",
       "model": false
     },
@@ -548,7 +524,7 @@
     },
     {
       "name": "pocket_top_clr",
-      "expr": "0.2 mm",
+      "expr": "0.5 mm",
       "unit": "mm",
       "model": false
     },
@@ -656,18 +632,6 @@
       "model": false
     },
     {
-      "name": "saddle_notch_h",
-      "expr": "8 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "saddle_notch_w",
-      "expr": "6 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
       "name": "saddle_wall_w",
       "expr": "13 mm",
       "unit": "mm",
@@ -694,12 +658,6 @@
     {
       "name": "saddle_walls_2_2",
       "expr": "18.1 mm",
-      "unit": "mm",
-      "model": false
-    },
-    {
-      "name": "servo_wire_relief",
-      "expr": "3.0 mm",
       "unit": "mm",
       "model": false
     },
@@ -930,9 +888,9 @@
     },
     {
       "name": "sv_body_h",
-      "expr": "22.5 mm",
+      "expr": "22.0 mm",
       "unit": "mm",
-      "comment": "サーボ (SG90 互換)。SG90 / MG90S 実測 (cad/servo のモデルより)。shaft_offset はモデル間で +3.7〜+5.5 と食い違うので実物で要確認",
+      "comment": "サーボ (SG90 互換の角度サーボ)。2026-12-04 に実物 (TowerPro SG90-HV) を採寸 (MECHANISM.md「実物サーボの採寸」)。「底から」の寸法はすべて底の平らな面から。底に約 1mm の出っ張りがある個体がある (sv_bottom_bump)",
       "model": false
     },
     {
@@ -949,13 +907,13 @@
     },
     {
       "name": "sv_boss_d",
-      "expr": "11.6 mm",
+      "expr": "11.7 mm",
       "unit": "mm",
       "model": false
     },
     {
       "name": "sv_boss_top",
-      "expr": "26.5 mm",
+      "expr": "26.7 mm",
       "unit": "mm",
       "model": false
     },
@@ -967,25 +925,25 @@
     },
     {
       "name": "sv_flange_from_bottom",
-      "expr": "15.75 mm",
+      "expr": "15.5 mm",
       "unit": "mm",
       "model": false
     },
     {
       "name": "sv_flange_l",
-      "expr": "32.2 mm",
+      "expr": "32.1 mm",
       "unit": "mm",
       "model": false
     },
     {
       "name": "sv_flange_t",
-      "expr": "2.0 mm",
+      "expr": "2.5 mm",
       "unit": "mm",
       "model": false
     },
     {
       "name": "sv_shaft_d",
-      "expr": "4.8 mm",
+      "expr": "4.7 mm",
       "unit": "mm",
       "model": false
     },
@@ -1059,7 +1017,7 @@
     },
     {
       "name": "hub_h",
-      "expr": "deck_bottom - pan_horn_top",
+      "expr": "pan_seat_h",
       "unit": "mm",
       "comment": "デッキ裏のホーン座の高さ",
       "model": false
@@ -1374,6 +1332,319 @@
     {
       "name": "d239",
       "expr": "clip_top",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "sv_boss_len",
+      "expr": "14.2 mm",
+      "unit": "mm",
+      "comment": "サーボ上面のだるま形のボスの全長 (大きい丸は軸側の端面と面一)。2026-12-04 実測 (SG90-HV)",
+      "model": false
+    },
+    {
+      "name": "sv_wire_z",
+      "expr": "5 mm",
+      "unit": "mm",
+      "comment": "サーボ線は軸側の端面から出る。底から線の中心まで、個体により 5.0 と 0.0 (実測)。高いほうで作れば両方通る",
+      "model": false
+    },
+    {
+      "name": "sv_wire_w",
+      "expr": "3.6 mm",
+      "unit": "mm",
+      "comment": "サーボ線の束の幅と厚さ (実測 3.6×1.1)",
+      "model": false
+    },
+    {
+      "name": "sv_wire_t",
+      "expr": "1.1 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "wire_clr",
+      "expr": "0.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "sv_bottom_bump",
+      "expr": "1.0 mm",
+      "unit": "mm",
+      "comment": "底の出っ張り (個体による)。出っ張りのある個体は、底から測る寸法がすべてこれだけ大きく出る。チルト (横蓋の舌が底を押さえる) には底の平らな個体を使う",
+      "model": false
+    },
+    {
+      "name": "horn_top_from_bottom",
+      "expr": "31.4 mm",
+      "unit": "mm",
+      "comment": "ホーンを奥まで差した状態で、サーボの底 (平らな面) からホーンのいちばん上まで (2026-12-04 実測。片腕ホーン)",
+      "model": false
+    },
+    {
+      "name": "horn_hub_d",
+      "expr": "6.8 mm",
+      "unit": "mm",
+      "comment": "ホーンのハブの外径 (実測)",
+      "model": false
+    },
+    {
+      "name": "pan_seat_h",
+      "expr": "1.0 mm",
+      "unit": "mm",
+      "comment": "デッキ裏のホーン座の高さ。パンサーボの吊り高さ flange_z をこれに合わせて決める",
+      "model": false
+    },
+    {
+      "name": "horn_arm_len",
+      "expr": "14.1 mm",
+      "unit": "mm",
+      "comment": "片腕ホーン: 中心→腕の先端 R の中心 (全長 19.5 − ハブ半径 3.4 − 先端半径 2.0。実測)",
+      "model": false
+    },
+    {
+      "name": "horn_arm_root_w",
+      "expr": "5.0 mm",
+      "unit": "mm",
+      "comment": "片腕ホーン: 腕の幅 (根元 5.0、先端 4.0)、厚さ 1.4 (外側=ネジ頭側の面と面一)。実測",
+      "model": false
+    },
+    {
+      "name": "horn_arm_tip_w",
+      "expr": "4.0 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "horn_arm_t",
+      "expr": "1.4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "horn_pocket_clr",
+      "expr": "0.3 mm",
+      "unit": "mm",
+      "comment": "ホーンの形の座ぐりの隙間 (片側)",
+      "model": false
+    },
+    {
+      "name": "horn_screw_r1",
+      "expr": "6 mm",
+      "unit": "mm",
+      "comment": "ホーンを留めるネジを通す腕の穴 (中心からの距離。腕の穴は 4〜14 にピッチ約 2 で 6 個、目合わせ)",
+      "model": false
+    },
+    {
+      "name": "horn_screw_r2",
+      "expr": "12 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "clip_arm_ang",
+      "expr": "60 deg",
+      "unit": "deg",
+      "comment": "クリップの右の耳で、ホーンの腕の向き (+Y から +Z へ。耳の板が斜め上へ伸びる方向)",
+      "model": false
+    },
+    {
+      "name": "horn_pocket_depth",
+      "expr": "2.0 mm",
+      "unit": "mm",
+      "comment": "デッキ裏のホーンの形の座ぐりの深さ (座の下面から。腕 1.4 が入る)。ホーン上面は座ぐりの底",
+      "model": false
+    },
+    {
+      "name": "d375",
+      "expr": "1 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d376",
+      "expr": "(horn_arm_root_w / 2 + horn_pocket_clr)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d377",
+      "expr": "horn_arm_len",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d378",
+      "expr": "(horn_arm_tip_w / 2 + horn_pocket_clr)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d379",
+      "expr": "horn_arm_len",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d380",
+      "expr": "(horn_arm_tip_w / 2 + horn_pocket_clr)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d381",
+      "expr": "1 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d382",
+      "expr": "(horn_arm_root_w / 2 + horn_pocket_clr)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d107",
+      "expr": "(horn_arm_root_w / 2 + horn_pocket_clr) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d108",
+      "expr": "(horn_arm_root_w / 2 + horn_pocket_clr) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d109",
+      "expr": "horn_arm_len * cos(clip_arm_ang) - (horn_arm_tip_w / 2 + horn_pocket_clr) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d110",
+      "expr": "horn_arm_len * sin(clip_arm_ang) + (horn_arm_tip_w / 2 + horn_pocket_clr) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d111",
+      "expr": "horn_arm_len * cos(clip_arm_ang) + (horn_arm_tip_w / 2 + horn_pocket_clr) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d388",
+      "expr": "horn_arm_len * sin(clip_arm_ang) - (horn_arm_tip_w / 2 + horn_pocket_clr) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d389",
+      "expr": "(horn_arm_root_w / 2 + horn_pocket_clr) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d390",
+      "expr": "(horn_arm_root_w / 2 + horn_pocket_clr) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d254",
+      "expr": "1 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d255",
+      "expr": "(horn_arm_root_w / 2 + 0)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d256",
+      "expr": "horn_arm_len",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d392",
+      "expr": "(horn_arm_tip_w / 2 + 0)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d393",
+      "expr": "horn_arm_len",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d394",
+      "expr": "(horn_arm_tip_w / 2 + 0)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d395",
+      "expr": "1 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d396",
+      "expr": "(horn_arm_root_w / 2 + 0)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d399",
+      "expr": "(horn_arm_root_w / 2 + 0) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d400",
+      "expr": "(horn_arm_root_w / 2 + 0) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d401",
+      "expr": "horn_arm_len * cos(clip_arm_ang) - (horn_arm_tip_w / 2 + 0) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d402",
+      "expr": "horn_arm_len * sin(clip_arm_ang) + (horn_arm_tip_w / 2 + 0) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d403",
+      "expr": "horn_arm_len * cos(clip_arm_ang) + (horn_arm_tip_w / 2 + 0) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d404",
+      "expr": "horn_arm_len * sin(clip_arm_ang) - (horn_arm_tip_w / 2 + 0) * cos(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d405",
+      "expr": "(horn_arm_root_w / 2 + 0) * sin(clip_arm_ang)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d406",
+      "expr": "(horn_arm_root_w / 2 + 0) * cos(clip_arm_ang)",
       "unit": "mm",
       "model": true
     }
@@ -1761,29 +2032,6 @@
       "operation": "cut"
     },
     {
-      "id": 18,
-      "name": "底板 線の出口1",
-      "suppressed": false,
-      "param_names": [
-        "d43",
-        "d44",
-        "d45"
-      ],
-      "participants": [
-        "BottomPlate"
-      ],
-      "type": "box",
-      "corner": [
-        "servo_cx + saddle_walls_1_1 - 0.5",
-        "-saddle_notch_w / 2",
-        "plate_t + saddle_base_h"
-      ],
-      "length": "saddle_walls_1_2 - saddle_walls_1_1 + 1",
-      "width": "saddle_notch_w",
-      "height": "saddle_notch_h",
-      "operation": "cut"
-    },
-    {
       "id": 19,
       "name": "底板 線の出口2",
       "suppressed": false,
@@ -1798,12 +2046,12 @@
       "type": "box",
       "corner": [
         "servo_cx + saddle_walls_2_1 - 0.5",
-        "-saddle_notch_w / 2",
+        "-(sv_wire_w / 2 + wire_clr)",
         "plate_t + saddle_base_h"
       ],
       "length": "saddle_walls_2_2 - saddle_walls_2_1 + 1",
-      "width": "saddle_notch_w",
-      "height": "saddle_notch_h",
+      "width": "saddle_wall_w / 2 + sv_wire_w / 2 + wire_clr + 1",
+      "height": "pan_servo_bottom + sv_wire_z + sv_wire_t / 2 + wire_clr - (plate_t + saddle_base_h)",
       "operation": "cut"
     },
     {
@@ -3210,91 +3458,259 @@
       "operation": "cut"
     },
     {
-      "id": 49,
-      "name": "デッキ ホーンの穴1",
+      "id": 187,
+      "name": "デッキ ホーンの座ぐり ハブ",
       "suppressed": false,
       "param_names": [
-        "d104",
-        "d105"
+        "d43",
+        "d44"
       ],
       "participants": [
         "PanDeck"
       ],
       "type": "cylinder",
       "base": [
-        "horn_hole_r",
+        0.0,
         0.0,
         "-hub_h - 1"
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(horn_hole_d) / 2",
-      "height": "6",
+      "radius": "(horn_hub_d + 2 * horn_pocket_clr) / 2",
+      "height": "horn_pocket_depth + 1",
       "operation": "cut"
     },
     {
-      "id": 50,
-      "name": "デッキ ホーンの穴2",
+      "id": 188,
+      "name": "デッキ ホーンの座ぐり 腕の先",
       "suppressed": false,
       "param_names": [
-        "d106",
-        "d107"
+        "d45",
+        "d373"
       ],
       "participants": [
         "PanDeck"
       ],
       "type": "cylinder",
       "base": [
-        "-horn_hole_r",
+        "horn_arm_len",
         0.0,
         "-hub_h - 1"
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(horn_hole_d) / 2",
-      "height": "6",
+      "radius": "(horn_arm_tip_w + 2 * horn_pocket_clr) / 2",
+      "height": "horn_pocket_depth + 1",
       "operation": "cut"
     },
     {
-      "id": 51,
-      "name": "デッキ ホーンの穴3",
+      "id": 189,
+      "name": "デッキ ホーンの座ぐり 腕のスケッチ",
       "suppressed": false,
       "param_names": [
-        "d108",
-        "d109"
+        "d374"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "XY"
+        },
+        "distance": "-hub_h - 1"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [-1.0, 2.8],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [14.1, 2.3],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [14.1, -2.3],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [-1.0, -2.8],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 1.0,
+            "param": "d375"
+          },
+          {
+            "id": "k2",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 2.8,
+            "param": "d376"
+          },
+          {
+            "id": "k3",
+            "type": "distance_x",
+            "p": 0,
+            "q": 2,
+            "value": 14.1,
+            "param": "d377"
+          },
+          {
+            "id": "k4",
+            "type": "distance_y",
+            "p": 0,
+            "q": 2,
+            "value": 2.3,
+            "param": "d378"
+          },
+          {
+            "id": "k5",
+            "type": "distance_x",
+            "p": 0,
+            "q": 3,
+            "value": 14.1,
+            "param": "d379"
+          },
+          {
+            "id": "k6",
+            "type": "distance_y",
+            "p": 0,
+            "q": 3,
+            "value": 2.3,
+            "param": "d380"
+          },
+          {
+            "id": "k7",
+            "type": "distance_x",
+            "p": 0,
+            "q": 4,
+            "value": 1.0,
+            "param": "d381"
+          },
+          {
+            "id": "k8",
+            "type": "distance_y",
+            "p": 0,
+            "q": 4,
+            "value": 2.8,
+            "param": "d382"
+          }
+        ],
+        "counters": {
+          "k": 8,
+          "l": 4
+        }
+      }
+    },
+    {
+      "id": 190,
+      "name": "デッキ ホーンの座ぐり 腕",
+      "suppressed": false,
+      "param_names": [
+        "d383"
+      ],
+      "type": "extrude",
+      "sketch": 189,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "horn_pocket_depth + 1",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut",
+      "targets": [
+        "PanDeck"
+      ]
+    },
+    {
+      "id": 191,
+      "name": "デッキ ホーンのネジの下穴1",
+      "suppressed": false,
+      "param_names": [
+        "d384",
+        "d385"
       ],
       "participants": [
         "PanDeck"
       ],
       "type": "cylinder",
       "base": [
+        "horn_screw_r1",
         0.0,
-        "horn_hole_r",
-        "-hub_h - 1"
+        "-hub_h + horn_pocket_depth - 0.5"
       ],
       "axis": [0.0, 0.0, 1.0],
       "radius": "(horn_hole_d) / 2",
-      "height": "6",
+      "height": "4.5",
       "operation": "cut"
     },
     {
-      "id": 52,
-      "name": "デッキ ホーンの穴4",
+      "id": 192,
+      "name": "デッキ ホーンのネジの下穴2",
       "suppressed": false,
       "param_names": [
-        "d110",
-        "d111"
+        "d386",
+        "d387"
       ],
       "participants": [
         "PanDeck"
       ],
       "type": "cylinder",
       "base": [
+        "horn_screw_r2",
         0.0,
-        "-horn_hole_r",
-        "-hub_h - 1"
+        "-hub_h + horn_pocket_depth - 0.5"
       ],
       "axis": [0.0, 0.0, 1.0],
       "radius": "(horn_hole_d) / 2",
-      "height": "6",
+      "height": "4.5",
       "operation": "cut"
     },
     {
@@ -3561,7 +3977,7 @@
         "-(pocket_w / 2)",
         "tilt_zc - flange_half"
       ],
-      "length": "tilt_flange_x + sv_flange_t + flange_slot_clr / 2 - cover_x1 + 1",
+      "length": "tilt_flange_x + sv_flange_t - cover_x1 + 1",
       "width": "2 * (pocket_w / 2)",
       "height": "2 * flange_half",
       "operation": "cut"
@@ -3609,6 +4025,51 @@
       "axis": [1.0, 0.0, 0.0],
       "radius": "(sv_boss_d + boss_slot_clr) / 2",
       "height": "neck_x1 - pocket_x1 + 1.1",
+      "operation": "cut"
+    },
+    {
+      "id": 180,
+      "name": "首 ボスの穴 小さい丸側",
+      "suppressed": false,
+      "param_names": [
+        "d355",
+        "d356"
+      ],
+      "participants": [
+        "Neck"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pocket_x1 - 0.1",
+        0.0,
+        "-(sv_boss_len - sv_boss_d)"
+      ],
+      "axis": [1.0, 0.0, 0.0],
+      "radius": "(sv_boss_d + boss_slot_clr) / 2",
+      "height": "neck_x1 - pocket_x1 + 1.1",
+      "operation": "cut"
+    },
+    {
+      "id": 181,
+      "name": "首 ボスの穴 つなぎ",
+      "suppressed": false,
+      "param_names": [
+        "d357",
+        "d358",
+        "d359"
+      ],
+      "participants": [
+        "Neck"
+      ],
+      "type": "box",
+      "corner": [
+        "pocket_x1 - 0.1",
+        "-(sv_boss_d + boss_slot_clr) / 2",
+        "-(sv_boss_len - sv_boss_d)"
+      ],
+      "length": "neck_x1 - pocket_x1 + 1.1",
+      "width": "sv_boss_d + boss_slot_clr",
+      "height": "sv_boss_len - sv_boss_d",
       "operation": "cut"
     },
     {
@@ -4122,6 +4583,29 @@
       "width": "sv_body_w - 0.4",
       "height": "sv_body_l - 0.4",
       "operation": "join"
+    },
+    {
+      "id": 182,
+      "name": "横蓋 舌の線の溝",
+      "suppressed": false,
+      "param_names": [
+        "d360",
+        "d361",
+        "d362"
+      ],
+      "participants": [
+        "NeckCover"
+      ],
+      "type": "box",
+      "corner": [
+        "cover_x1",
+        "-(sv_wire_w / 2 + wire_clr)",
+        "tilt_zc - sv_body_l / 2 - 1"
+      ],
+      "length": "tilt_body_x0 - cover_x1",
+      "width": "sv_wire_w + 2 * wire_clr",
+      "height": "sv_body_l + 2",
+      "operation": "cut"
     },
     {
       "id": 86,
@@ -4816,9 +5300,199 @@
         0.0
       ],
       "axis": [1.0, 0.0, 0.0],
-      "radius": "(horn_cb_d) / 2",
+      "radius": "horn_hub_d / 2 + horn_pocket_clr",
       "height": "horn_cb_depth + 1",
       "operation": "cut"
+    },
+    {
+      "id": 193,
+      "name": "クリップ ホーンの座ぐり 腕の先",
+      "suppressed": false,
+      "param_names": [
+        "d104",
+        "d105"
+      ],
+      "participants": [
+        "Clip"
+      ],
+      "type": "cylinder",
+      "base": [
+        "ear_r_x0 - 1",
+        "horn_arm_len * cos(clip_arm_ang)",
+        "horn_arm_len * sin(clip_arm_ang)"
+      ],
+      "axis": [1.0, 0.0, 0.0],
+      "radius": "(horn_arm_tip_w + 2 * horn_pocket_clr) / 2",
+      "height": "horn_cb_depth + 1",
+      "operation": "cut"
+    },
+    {
+      "id": 194,
+      "name": "クリップ ホーンの座ぐり 腕のスケッチ",
+      "suppressed": false,
+      "param_names": [
+        "d106"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "YZ"
+        },
+        "distance": "ear_r_x0 - 1"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [-2.424871130596428, 1.4000000000000001],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [5.058141571295793, 13.360958193360585],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [9.04185842870421, 11.060958193360584],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [2.424871130596428, -1.4000000000000001],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 2.424871130596428,
+            "param": "d107"
+          },
+          {
+            "id": "k2",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 1.4000000000000001,
+            "param": "d108"
+          },
+          {
+            "id": "k3",
+            "type": "distance_x",
+            "p": 0,
+            "q": 2,
+            "value": 5.058141571295793,
+            "param": "d109"
+          },
+          {
+            "id": "k4",
+            "type": "distance_y",
+            "p": 0,
+            "q": 2,
+            "value": 13.360958193360585,
+            "param": "d110"
+          },
+          {
+            "id": "k5",
+            "type": "distance_x",
+            "p": 0,
+            "q": 3,
+            "value": 9.04185842870421,
+            "param": "d111"
+          },
+          {
+            "id": "k6",
+            "type": "distance_y",
+            "p": 0,
+            "q": 3,
+            "value": 11.060958193360584,
+            "param": "d388"
+          },
+          {
+            "id": "k7",
+            "type": "distance_x",
+            "p": 0,
+            "q": 4,
+            "value": 2.424871130596428,
+            "param": "d389"
+          },
+          {
+            "id": "k8",
+            "type": "distance_y",
+            "p": 0,
+            "q": 4,
+            "value": 1.4000000000000001,
+            "param": "d390"
+          }
+        ],
+        "counters": {
+          "k": 8,
+          "l": 4
+        }
+      }
+    },
+    {
+      "id": 195,
+      "name": "クリップ ホーンの座ぐり 腕",
+      "suppressed": false,
+      "param_names": [
+        "d391"
+      ],
+      "type": "extrude",
+      "sketch": 194,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "horn_cb_depth + 1",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut",
+      "targets": [
+        "Clip"
+      ]
     },
     {
       "id": 106,
@@ -4878,8 +5552,8 @@
       "type": "cylinder",
       "base": [
         "horn_top_x - 0.5",
-        "horn_pilot_r",
-        0.0
+        "horn_screw_r1 * cos(clip_arm_ang)",
+        "horn_screw_r1 * sin(clip_arm_ang)"
       ],
       "axis": [1.0, 0.0, 0.0],
       "radius": "(horn_screw_hole_d) / 2",
@@ -4900,52 +5574,8 @@
       "type": "cylinder",
       "base": [
         "horn_top_x - 0.5",
-        "-horn_pilot_r",
-        0.0
-      ],
-      "axis": [1.0, 0.0, 0.0],
-      "radius": "(horn_screw_hole_d) / 2",
-      "height": "ear_r_x1 - horn_top_x + 1.5",
-      "operation": "cut"
-    },
-    {
-      "id": 110,
-      "name": "クリップ ホーンの腕ネジの穴3",
-      "suppressed": false,
-      "param_names": [
-        "d253",
-        "d254"
-      ],
-      "participants": [
-        "Clip"
-      ],
-      "type": "cylinder",
-      "base": [
-        "horn_top_x - 0.5",
-        0.0,
-        "horn_pilot_r"
-      ],
-      "axis": [1.0, 0.0, 0.0],
-      "radius": "(horn_screw_hole_d) / 2",
-      "height": "ear_r_x1 - horn_top_x + 1.5",
-      "operation": "cut"
-    },
-    {
-      "id": 111,
-      "name": "クリップ ホーンの腕ネジの穴4",
-      "suppressed": false,
-      "param_names": [
-        "d255",
-        "d256"
-      ],
-      "participants": [
-        "Clip"
-      ],
-      "type": "cylinder",
-      "base": [
-        "horn_top_x - 0.5",
-        0.0,
-        "-horn_pilot_r"
+        "horn_screw_r2 * cos(clip_arm_ang)",
+        "horn_screw_r2 * sin(clip_arm_ang)"
       ],
       "axis": [1.0, 0.0, 0.0],
       "radius": "(horn_screw_hole_d) / 2",
@@ -5281,6 +5911,51 @@
       "operation": "join"
     },
     {
+      "id": 185,
+      "name": "パンサーボ ボス 小さい丸側",
+      "suppressed": false,
+      "param_names": [
+        "d368",
+        "d369"
+      ],
+      "participants": [
+        "PanServo"
+      ],
+      "type": "cylinder",
+      "base": [
+        "-(sv_boss_len - sv_boss_d)",
+        0.0,
+        "pan_servo_bottom + sv_body_h"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(sv_boss_d) / 2",
+      "height": "sv_boss_top - sv_body_h",
+      "operation": "join"
+    },
+    {
+      "id": 186,
+      "name": "パンサーボ ボス つなぎ",
+      "suppressed": false,
+      "param_names": [
+        "d370",
+        "d371",
+        "d372"
+      ],
+      "participants": [
+        "PanServo"
+      ],
+      "type": "box",
+      "corner": [
+        "-(sv_boss_len - sv_boss_d)",
+        "-sv_boss_d / 2",
+        "pan_servo_bottom + sv_body_h"
+      ],
+      "length": "sv_boss_len - sv_boss_d",
+      "width": "sv_boss_d",
+      "height": "sv_boss_top - sv_body_h",
+      "operation": "join"
+    },
+    {
       "id": 124,
       "name": "パンサーボ 軸",
       "suppressed": false,
@@ -5381,9 +6056,177 @@
         "pan_horn_top - horn_h"
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(7 mm) / 2",
+      "radius": "horn_hub_d / 2",
       "height": "horn_h",
       "operation": "new_body"
+    },
+    {
+      "id": 196,
+      "name": "パンのホーン 腕のスケッチ",
+      "suppressed": false,
+      "param_names": [
+        "d253"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "XY"
+        },
+        "distance": "pan_horn_top - horn_arm_t"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [-1.0, 2.5],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [14.1, 2.0],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [14.1, -2.0],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [-1.0, -2.5],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 1.0,
+            "param": "d254"
+          },
+          {
+            "id": "k2",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 2.5,
+            "param": "d255"
+          },
+          {
+            "id": "k3",
+            "type": "distance_x",
+            "p": 0,
+            "q": 2,
+            "value": 14.1,
+            "param": "d256"
+          },
+          {
+            "id": "k4",
+            "type": "distance_y",
+            "p": 0,
+            "q": 2,
+            "value": 2.0,
+            "param": "d392"
+          },
+          {
+            "id": "k5",
+            "type": "distance_x",
+            "p": 0,
+            "q": 3,
+            "value": 14.1,
+            "param": "d393"
+          },
+          {
+            "id": "k6",
+            "type": "distance_y",
+            "p": 0,
+            "q": 3,
+            "value": 2.0,
+            "param": "d394"
+          },
+          {
+            "id": "k7",
+            "type": "distance_x",
+            "p": 0,
+            "q": 4,
+            "value": 1.0,
+            "param": "d395"
+          },
+          {
+            "id": "k8",
+            "type": "distance_y",
+            "p": 0,
+            "q": 4,
+            "value": 2.5,
+            "param": "d396"
+          }
+        ],
+        "counters": {
+          "k": 8,
+          "l": 4
+        }
+      }
+    },
+    {
+      "id": 197,
+      "name": "パンのホーン 腕",
+      "suppressed": false,
+      "param_names": [
+        "d397"
+      ],
+      "type": "extrude",
+      "sketch": 196,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "horn_arm_t",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "join",
+      "targets": [
+        "PanHorn"
+      ]
     },
     {
       "id": 128,
@@ -5404,13 +6247,13 @@
       ],
       "type": "cylinder",
       "base": [
+        "horn_arm_len",
         0.0,
-        0.0,
-        "pan_horn_top - 1.5"
+        "pan_horn_top - horn_arm_t"
       ],
       "axis": [0.0, 0.0, 1.0],
-      "radius": "(2 * horn_hole_r + 4) / 2",
-      "height": "1.5",
+      "radius": "horn_arm_tip_w / 2",
+      "height": "horn_arm_t",
       "operation": "join"
     },
     {
@@ -5525,6 +6368,51 @@
       "operation": "join"
     },
     {
+      "id": 183,
+      "name": "チルトサーボ ボス 小さい丸側",
+      "suppressed": false,
+      "param_names": [
+        "d363",
+        "d364"
+      ],
+      "participants": [
+        "TiltServo"
+      ],
+      "type": "cylinder",
+      "base": [
+        "tilt_body_x0 + sv_body_h",
+        0.0,
+        "-(sv_boss_len - sv_boss_d)"
+      ],
+      "axis": [1.0, 0.0, 0.0],
+      "radius": "(sv_boss_d) / 2",
+      "height": "sv_boss_top - sv_body_h",
+      "operation": "join"
+    },
+    {
+      "id": 184,
+      "name": "チルトサーボ ボス つなぎ",
+      "suppressed": false,
+      "param_names": [
+        "d365",
+        "d366",
+        "d367"
+      ],
+      "participants": [
+        "TiltServo"
+      ],
+      "type": "box",
+      "corner": [
+        "tilt_body_x0 + sv_body_h",
+        "-sv_boss_d / 2",
+        "-(sv_boss_len - sv_boss_d)"
+      ],
+      "length": "sv_boss_top - sv_body_h",
+      "width": "sv_boss_d",
+      "height": "sv_boss_len - sv_boss_d",
+      "operation": "join"
+    },
+    {
       "id": 133,
       "name": "チルトサーボ 軸",
       "suppressed": false,
@@ -5615,9 +6503,177 @@
         0.0
       ],
       "axis": [1.0, 0.0, 0.0],
-      "radius": "(7 mm) / 2",
+      "radius": "horn_hub_d / 2",
       "height": "horn_h",
       "operation": "new_body"
+    },
+    {
+      "id": 198,
+      "name": "チルトのホーン 腕のスケッチ",
+      "suppressed": false,
+      "param_names": [
+        "d398"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "YZ"
+        },
+        "distance": "horn_top_x - horn_arm_t"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [-2.1650635094610964, 1.2500000000000002],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [5.317949192431124, 13.210958193360584],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [8.78205080756888, 11.210958193360584],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [2.1650635094610964, -1.2500000000000002],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 2.1650635094610964,
+            "param": "d399"
+          },
+          {
+            "id": "k2",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 1.2500000000000002,
+            "param": "d400"
+          },
+          {
+            "id": "k3",
+            "type": "distance_x",
+            "p": 0,
+            "q": 2,
+            "value": 5.317949192431124,
+            "param": "d401"
+          },
+          {
+            "id": "k4",
+            "type": "distance_y",
+            "p": 0,
+            "q": 2,
+            "value": 13.210958193360584,
+            "param": "d402"
+          },
+          {
+            "id": "k5",
+            "type": "distance_x",
+            "p": 0,
+            "q": 3,
+            "value": 8.78205080756888,
+            "param": "d403"
+          },
+          {
+            "id": "k6",
+            "type": "distance_y",
+            "p": 0,
+            "q": 3,
+            "value": 11.210958193360584,
+            "param": "d404"
+          },
+          {
+            "id": "k7",
+            "type": "distance_x",
+            "p": 0,
+            "q": 4,
+            "value": 2.1650635094610964,
+            "param": "d405"
+          },
+          {
+            "id": "k8",
+            "type": "distance_y",
+            "p": 0,
+            "q": 4,
+            "value": 1.2500000000000002,
+            "param": "d406"
+          }
+        ],
+        "counters": {
+          "k": 8,
+          "l": 4
+        }
+      }
+    },
+    {
+      "id": 199,
+      "name": "チルトのホーン 腕",
+      "suppressed": false,
+      "param_names": [
+        "d407"
+      ],
+      "type": "extrude",
+      "sketch": 198,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "horn_arm_t",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "join",
+      "targets": [
+        "TiltHorn"
+      ]
     },
     {
       "id": 137,
@@ -5638,13 +6694,13 @@
       ],
       "type": "cylinder",
       "base": [
-        "horn_top_x - 1.5",
-        0.0,
-        0.0
+        "horn_top_x - horn_arm_t",
+        "horn_arm_len * cos(clip_arm_ang)",
+        "horn_arm_len * sin(clip_arm_ang)"
       ],
       "axis": [1.0, 0.0, 0.0],
-      "radius": "(20 mm) / 2",
-      "height": "1.5",
+      "radius": "horn_arm_tip_w / 2",
+      "height": "horn_arm_t",
       "operation": "join"
     },
     {
@@ -5974,7 +7030,7 @@
       ]
     }
   ],
-  "next_id": 180,
+  "next_id": 200,
   "next_component_color_index": 0,
   "browser_groups": [
     {
@@ -6103,7 +7159,6 @@
         15,
         16,
         17,
-        18,
         19,
         20,
         21,
@@ -6144,7 +7199,7 @@
       "id": 154,
       "name": "デッキ",
       "parent": null,
-      "features": [46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]
+      "features": [46, 47, 48, 187, 188, 189, 190, 191, 192, 53, 54, 55, 56, 57, 58, 59]
     },
     {
       "id": 155,
@@ -6157,6 +7212,8 @@
         63,
         64,
         65,
+        180,
+        181,
         66,
         67,
         68,
@@ -6179,7 +7236,7 @@
       "id": 156,
       "name": "横蓋",
       "parent": null,
-      "features": [82, 83, 84, 85, 86, 87, 88, 89, 90, 91]
+      "features": [82, 83, 84, 85, 182, 86, 87, 88, 89, 90, 91]
     },
     {
       "id": 157,
@@ -6200,12 +7257,13 @@
         103,
         104,
         105,
+        193,
+        194,
+        195,
         106,
         107,
         108,
         109,
-        110,
-        111,
         112,
         113,
         114,
@@ -6223,7 +7281,7 @@
       "id": 159,
       "name": "購入品 PanServo",
       "parent": null,
-      "features": [121, 122, 123, 124]
+      "features": [121, 122, 123, 185, 186, 124]
     },
     {
       "id": 160,
@@ -6241,19 +7299,19 @@
       "id": 162,
       "name": "購入品 PanHorn",
       "parent": null,
-      "features": [127, 128, 129]
+      "features": [127, 196, 197, 128, 129]
     },
     {
       "id": 163,
       "name": "購入品 TiltServo",
       "parent": null,
-      "features": [130, 131, 132, 133, 134, 135]
+      "features": [130, 131, 132, 183, 184, 133, 134, 135]
     },
     {
       "id": 164,
       "name": "購入品 TiltHorn",
       "parent": null,
-      "features": [136, 137, 138, 139]
+      "features": [136, 198, 199, 137, 138, 139]
     },
     {
       "id": 165,

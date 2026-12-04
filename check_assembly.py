@@ -275,14 +275,33 @@ def probes():
                 continue                                   # 横移動の途中はホーンが軸に掛かり始めているので、クリップだけ見る
             rows.append(Probe(name, 'clear', ('Neck', 'NeckCover', 'TiltServo'), [copy_body(source, name, [dx, 0, up])],
                               scene='printed'))
-    # ホーンの腕ネジのドライバ (右の耳の外から) と、ピン (左の耳の外から差し込む) の通り道を顎などがふさがない
-    for i, (py, pz) in enumerate([(D['horn_pilot_r'], 0), (-D['horn_pilot_r'], 0), (0, D['horn_pilot_r']), (0, -D['horn_pilot_r'])], 1):
+    # ホーンの腕ネジのドライバ (右の耳の外から。片腕ホーンの腕の穴 2 か所) と、ピン (左の耳の外から差し込む) の通り道を顎などがふさがない
+    arm = math.radians(D['clip_arm_ang'])
+    for i, r in enumerate((D['horn_screw_r1'], D['horn_screw_r2']), 1):
+        py, pz = r * math.cos(arm), r * math.sin(arm)
         name = f'DriverHornArm{i}'
         rows.append(Probe(name, 'clear', ('Clip',),
                           [cylinder(name, [B.EAR_R_X1 + 1.5, py, pz], 4, 100, 'X')] + place(name, B.AX)))
     rows.append(Probe('PinPath', 'clear', ('Clip',),
                       [cylinder('PinPath', [-60, 0, 0], D['pin_head_d'] + 0.5, 60 + B.EAR_L_X0 - 0.1, 'X')] + place('PinPath', B.AX)))
-    # サーボ線: 首の溝 (コネクタ 7.6×2.5 が通る) → デッキの穴 → 裏の溝 → シェル天面の穴の内側へ落ちる
+    # サーボ線は軸側 (上) の端面から出る: フランジの穴の上端の空きで U ターン → サーボの底と横蓋の間 (舌の溝) を下る
+    # → 首の溝 (コネクタ 7.6×2.5 が通る) → デッキの穴 → 裏の溝 → シェル天面の穴の内側へ落ちる。線の束は sv_wire_w×sv_wire_t
+    w, t = SV['wire_w'], SV['wire_t']
+    end = B.TILT_ZC + SV['body_l'] / 2                       # 軸側の端面 (サーボ座標の z)
+    back = B.COVER_X1 + 0.2                                  # 戻りの線の外面 (横蓋の内面から 0.2)
+    turn = (B.TILT_BODY_X0 + SV['wire_z'] - (back + t / 2)) / 2 + t / 2   # U ターンの外側の半径
+    rows.append(Probe('WireTurn', 'clear', ('Neck', 'NeckCover', 'TiltServo'), servo_frame('WireTurn', [
+        box('WireTurn', [back, -w / 2, end + 0.1], [B.TILT_BODY_X0 + SV['wire_z'] + t / 2 - back, w, turn])])))
+    rows.append(Probe('WireUnderServo', 'clear', ('Neck', 'NeckCover', 'TiltServo'), servo_frame('WireUnderServo', [
+        box('WireUnderServo', [back, -w / 2, B.TILT_ZC - B.FLANGE_HALF - 0.5],     # 下端は WireNeck の上端と重ねる
+            [t, w, end + 0.1 - (B.TILT_ZC - B.FLANGE_HALF - 0.5)])])))
+    # パンサーボの線: 軸側 (+X) の壁を抜けて出る。サーボは前 (+Y) から横に滑らせて入れるので、線の根元が前まで抜けられる。
+    # 線の中心は、底から 0 の個体と sv_wire_z の個体がある。両方の高さを通す
+    pz = B.PAN_SERVO_BOTTOM - t / 2
+    px = B.SERVO_CX + SV['body_l'] / 2 + 0.1
+    rows.append(Probe('WirePanExit', 'clear', ('BottomPlate',),
+                      [box('WirePanExit', [px, -w / 2, pz], [B.SERVO_CX + D['saddle_walls'][1][1] + 1 - px,
+                                                                 w / 2 + D['saddle_wall_w'] / 2 + 1, SV['wire_z'] + t])]))
     x0 = B.COVER_X1 + 0.25
     z_top = B.TILT_ZC - B.FLANGE_HALF
     rows.append(Probe('WireNeck', 'clear', ('Neck', 'NeckCover'), servo_frame('WireNeck', [
@@ -320,7 +339,10 @@ def probes():
     contact = 2 * D['clip_squeeze'] * PH['t'] * (D['clip_top'] + D['grip'])
     rows.append(Probe('ClipFree', 'hit', ('Phone',), [copy_body('Clip', 'ClipFree')], contact * 0.8, scene='printed'))
     # ホーンが右の耳の座ぐりの底に着いている / 左のピンは横蓋の穴で回る (直径差 0.2 以上)、左の耳の穴は緩くない
-    rows.append(Probe('HornSeat', 'hit', ('Clip',), [copy_body('TiltHorn', 'HornSeat', [0.5, 0, 0])]))
+    # 着座の誤差は 0.1 まで: ホーンを 0.1 押すと相手に食い込む (押さない位置で重ならないことは組立の干渉検査が見る)
+    rows.append(Probe('HornSeat', 'hit', ('Clip',), [copy_body('TiltHorn', 'HornSeat', [0.1, 0, 0])]))
+    # パンのホーンの上面がデッキ裏の座ぐりの底に着いている
+    rows.append(Probe('PanHornSeat', 'hit', ('PanDeck',), [copy_body('PanHorn', 'PanHornSeat', [0, 0, 0.1])]))
     rows.append(Probe('PivotRun', 'clear', ('NeckCover',),
                       [cylinder('PivotRun', [B.COVER_X0-1, 0, 0], D['pin_d']+0.2, D['cover_hole_depth']+0.5, 'X')] +
                       place('PivotRun', B.AX)))
@@ -333,10 +355,12 @@ def probes():
     rows.append(Probe('PinGrip', 'hit', ('Clip',),
                       [cylinder('PinGrip', [B.EAR_L_X0, 0, 0], D['pin_d']+PIVOT_FIT, D['ear_t'], 'X')] + place('PinGrip', B.AX)))
     # 肉が残っていること (アプリで形を直接直したときの見張り): 箱の中がすべて部品の材料で埋まっている
-    wall = B.NECK_X1 - B.POCKET_X1 - 0.1                 # 首の右の壁 (サーボポケットの奥と首の右面の間)。ボスの穴を避けた高さで見る
-    v = wall * 10 * 8
+    wall = B.NECK_X1 - B.POCKET_X1 - 0.1                 # 首の右の壁 (サーボポケットの奥と首の右面の間)。ボスのだるま形の長穴を避けた高さで見る
+    slot_low = -(SV['boss_len'] - SV['boss_d']) - (SV['boss_d'] + D['boss_slot_clr']) / 2
+    z0, z1 = B.TILT_ZC - 10.5, slot_low - 0.3
+    v = wall * 10 * (z1 - z0)
     rows.append(Probe('NeckRightWall', 'hit', ('Neck',), servo_frame('NeckRightWall', [
-        box('NeckRightWall', [B.POCKET_X1 + 0.05, -5, B.TILT_ZC - 10.5], [wall, 10, 8])]), v * 0.999))
+        box('NeckRightWall', [B.POCKET_X1 + 0.05, -5, z0], [wall, 10, z1 - z0])]), v * 0.999))
     bar = B.PHONE_BACK - B.CLIP_Y0 - 0.1                 # クリップの背中のバー (左右の耳の間)
     v = 20 * bar * (D['clip_top'] - D['bar_z0'] - 2)
     rows.append(Probe('ClipBarWall', 'hit', ('Clip',), [box('ClipBarWall', [-10, B.CLIP_Y0 + 0.05, D['bar_z0'] + 1],
@@ -450,6 +474,8 @@ def design_rules():
         (0.5 <= B.HUB_H <= 4, f'デッキ裏のホーン座の高さ hub_h={B.HUB_H:.2f} が 0.5〜4 の外 (パンサーボ高さ・pan_gap・horn_top_above_tip)'),
         (abs(B.EAR_R_X1 + B.EAR_L_X0) < 1e-6, f'左右の耳の外面が対称でない ({B.EAR_L_X0:.3f} / {B.EAR_R_X1:.3f})'),
         (B.NECK_X1 - B.POCKET_X1 >= 2, f'首の右壁が薄い ({B.NECK_X1 - B.POCKET_X1:.2f}mm < 2)'),
+        (B.PAN_SERVO_BOTTOM - SV['bottom_bump'] - (D['plate_t'] + D['saddle_base_h']) >= 1,
+         '底に出っ張りのあるパンサーボがサドルの台に近い (1mm 未満)'),
         (B.EAR_R_X1 < D['hook_x_in'] and -B.EAR_L_X0 < D['hook_x_in'], '耳が下受け・顎に重なる'),
         (math.hypot(B.AX[1] + B.WIRE_EXIT_Y, B.WIRE_X) + D['cable_hole_d'] / 2 <= 45,
          'デッキの線の穴が摺動パッドの輪 (半径 46〜50) に掛かる'),
